@@ -9,17 +9,12 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.screen.PlayerScreenHandler;
 import net.minecraft.text.Text;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(InventoryScreen.class)
 public abstract class InventoryScreenMixin extends HandledScreen<PlayerScreenHandler> {
-    @Unique
-    private SortButton refiller$playerSortButton = null;
-    
     public InventoryScreenMixin(PlayerScreenHandler handler, PlayerInventory inventory, Text title) { 
         super(handler, inventory, title); 
     }
@@ -39,35 +34,10 @@ public abstract class InventoryScreenMixin extends HandledScreen<PlayerScreenHan
         System.out.println("[Refiller] QuickStack button position: x=" + qsButtonX + ", y=" + qsButtonY);
         this.addDrawableChild(new QuickStackButton(qsButtonX, qsButtonY));
         
-        // Sort button (right, for player inventory) - store reference for event handling
+        // Sort button (right, for player inventory)
         int sortButtonX = baseX + 18; // 16px button + 2px spacing
         int sortButtonY = baseY;
         System.out.println("[Refiller] Sort button position: x=" + sortButtonX + ", y=" + sortButtonY);
-        refiller$playerSortButton = new SortButton(sortButtonX, sortButtonY, false); // false = player sort
-        this.addDrawableChild(refiller$playerSortButton);
-    }
-    
-    @Inject(method = "mouseScrolled", at = @At("HEAD"), cancellable = true)
-    private void refiller$onMouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount, CallbackInfoReturnable<Boolean> cir) {
-        var cfg = RefillerConfig.get();
-        if (!cfg.enabled || refiller$playerSortButton == null) return;
-        
-        // Check if mouse is over sort button
-        if (refiller$playerSortButton.isMouseOver(mouseX, mouseY)) {
-            refiller$playerSortButton.handleScroll(verticalAmount);
-            cir.setReturnValue(true);
-        }
-    }
-    
-    @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
-    private void refiller$onMouseClicked(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
-        var cfg = RefillerConfig.get();
-        if (!cfg.enabled || refiller$playerSortButton == null) return;
-        
-        // Handle middle-click on sort button
-        if (button == 2 && refiller$playerSortButton.isMouseOver(mouseX, mouseY)) {
-            refiller$playerSortButton.handleMiddleClick();
-            cir.setReturnValue(true);
-        }
+        this.addDrawableChild(new SortButton(sortButtonX, sortButtonY, false)); // false = player sort
     }
 }

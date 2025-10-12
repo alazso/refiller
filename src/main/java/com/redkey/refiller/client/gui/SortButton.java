@@ -13,7 +13,7 @@ public class SortButton extends ButtonWidget {
     private final boolean isContainerSort;
     
     public SortButton(int x, int y, boolean isContainerSort, int width, int height) {
-        super(x, y, width, height, Text.literal("⇅"), // Up-down arrow for sorting
+        super(x, y, width, height, getButtonText(), // Will show mode indicator
               btn -> {
                   if (isContainerSort) {
                       RefillerPackets.sendContainerSortRequest();
@@ -26,6 +26,15 @@ public class SortButton extends ButtonWidget {
         updateTooltip();
     }
     
+    private static Text getButtonText() {
+        var cfg = RefillerConfig.get();
+        String icon = switch (cfg.sortMode) {
+            case NAME -> "⇅N";
+            case CATEGORY -> "⇅C";
+        };
+        return Text.literal(icon);
+    }
+    
     // Convenience constructor for default size (player inventory)
     public SortButton(int x, int y, boolean isContainerSort) {
         this(x, y, isContainerSort, 16, 16);
@@ -34,6 +43,9 @@ public class SortButton extends ButtonWidget {
     public void updateTooltip() {
         var cfg = RefillerConfig.get();
         SortMode mode = cfg.sortMode;
+        
+        // Update button text to show current mode
+        this.setMessage(getButtonText());
         
         Text tooltip = Text.empty()
             .append(Text.literal("Sort: ").formatted(Formatting.GRAY))

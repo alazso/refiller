@@ -77,11 +77,18 @@ public abstract class HandledScreenMixin extends net.minecraft.client.gui.screen
         var cfg = RefillerConfig.get();
         if (!cfg.enabled) return;
         
-        // Handle middle-click on sort button
-        if (button == 2 && refiller$sortButton != null && refiller$sortButton.isMouseOver(mouseX, mouseY)) {
-            refiller$sortButton.handleMiddleClick();
-            cir.setReturnValue(true);
-            return;
+        HandledScreen<?> self = (HandledScreen<?>) (Object) this;
+        
+        // Handle middle-click on sort buttons
+        if (button == 2) {
+            for (var element : self.children()) {
+                if (element instanceof SortButton sortBtn && sortBtn.isMouseOver(mouseX, mouseY)) {
+                    sortBtn.handleMiddleClick();
+                    cir.setReturnValue(true);
+                    return;
+                }
+            }
+            return; // Don't continue to double-click logic for middle-click
         }
         
         if (!cfg.enableDoubleClickSort) return;
@@ -105,7 +112,6 @@ public abstract class HandledScreenMixin extends net.minecraft.client.gui.screen
         if (timeSinceLastClick < 500 && slot == refiller$lastClickedSlot) {
             System.out.println("[Refiller] Double-click detected on empty slot!");
             
-            HandledScreen<?> self = (HandledScreen<?>) (Object) this;
             boolean isPlayerSlot = slot.inventory == MinecraftClient.getInstance().player.getInventory();
             
             // Determine which inventory to sort based on sortHighlightedItem config
@@ -139,12 +145,18 @@ public abstract class HandledScreenMixin extends net.minecraft.client.gui.screen
     @Inject(method = "mouseScrolled", at = @At("HEAD"), cancellable = true)
     private void refiller$onMouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount, CallbackInfoReturnable<Boolean> cir) {
         var cfg = RefillerConfig.get();
-        if (!cfg.enabled || refiller$sortButton == null) return;
+        if (!cfg.enabled) return;
         
-        // Check if mouse is over sort button
-        if (refiller$sortButton.isMouseOver(mouseX, mouseY)) {
-            refiller$sortButton.handleScroll(verticalAmount);
-            cir.setReturnValue(true);
+        // Check all sort buttons (container and player inventory if present)
+        HandledScreen<?> self = (HandledScreen<?>) (Object) this;
+        
+        // Check if hovering over any child widget that's a SortButton
+        for (var element : self.children()) {
+            if (element instanceof SortButton sortBtn && sortBtn.isMouseOver(mouseX, mouseY)) {
+                sortBtn.handleScroll(verticalAmount);
+                cir.setReturnValue(true);
+                return;
+            }
         }
     }
 }
