@@ -142,29 +142,5 @@ public abstract class HandledScreenMixin extends net.minecraft.client.gui.screen
         }
     }
     
-    @Inject(method = "mouseScrolled", at = @At("HEAD"), cancellable = true)
-    private void refiller$onMouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount, CallbackInfoReturnable<Boolean> cir) {
-        var cfg = RefillerConfig.get();
-        if (!cfg.enabled) return;
-        
-        System.out.println("[Refiller] Mouse scrolled at (" + mouseX + ", " + mouseY + ") amount=" + verticalAmount);
-        
-        // Check all sort buttons (container and player inventory if present)
-        HandledScreen<?> self = (HandledScreen<?>) (Object) this;
-        
-        // Check if hovering over any child widget that's a SortButton
-        for (var element : self.children()) {
-            if (element instanceof SortButton sortBtn) {
-                boolean isOver = sortBtn.isMouseOver(mouseX, mouseY);
-                System.out.println("[Refiller] Checking SortButton: isMouseOver=" + isOver + ", button=" + sortBtn);
-                if (isOver) {
-                    System.out.println("[Refiller] Calling handleScroll on button!");
-                    sortBtn.handleScroll(verticalAmount);
-                    cir.setReturnValue(true);
-                    return;
-                }
-            }
-        }
-    }
 }
 
