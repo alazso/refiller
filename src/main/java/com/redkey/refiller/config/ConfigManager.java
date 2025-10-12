@@ -5,7 +5,10 @@ import com.google.gson.GsonBuilder;
 import java.io.*;
 
 public class ConfigManager {
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final Gson GSON = new GsonBuilder()
+        .setPrettyPrinting()
+        .enableComplexMapKeySerialization() // Support enums
+        .create();
     private static File file() { return new File("./config/refiller.json"); }
 
     public static void load() {
@@ -15,9 +18,14 @@ public class ConfigManager {
             try (var r = new FileReader(f)) {
                 var cfg = GSON.fromJson(r, RefillerConfig.class);
                 if (cfg == null) cfg = new RefillerConfig();
+                // Ensure sortMode is never null
+                if (cfg.sortMode == null) cfg.sortMode = SortMode.NAME;
                 RefillerConfig.set(cfg);
             }
-        } catch (Exception e) { e.printStackTrace(); }
+        } catch (Exception e) { 
+            System.err.println("[Refiller] Error loading config, using defaults");
+            e.printStackTrace(); 
+        }
     }
 
     public static void save() {
@@ -27,7 +35,10 @@ public class ConfigManager {
             try (var w = new FileWriter(f)) {
                 GSON.toJson(RefillerConfig.get(), w);
             }
-        } catch (Exception e) { e.printStackTrace(); }
+        } catch (Exception e) { 
+            System.err.println("[Refiller] Error saving config");
+            e.printStackTrace(); 
+        }
     }
 }
 
