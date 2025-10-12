@@ -1,6 +1,7 @@
 package com.redkey.refiller.mixin;
 
 import com.redkey.refiller.client.gui.QuickStackButton;
+import com.redkey.refiller.client.gui.SortButton;
 import com.redkey.refiller.config.RefillerConfig;
 import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
@@ -19,14 +20,25 @@ public abstract class GenericContainerScreenMixin extends HandledScreen<GenericC
     }
 
     @Inject(method = "init", at = @At("TAIL"))
-    private void refiller$addQuickStackButton(CallbackInfo ci) {
+    private void refiller$addButtons(CallbackInfo ci) {
         if (!RefillerConfig.get().enabled) return;
-        System.out.println("[Refiller] Adding QuickStack button to container screen");
-        // Position the button in the top-right corner of the container screen
-        int buttonX = this.x + this.backgroundWidth - 20;
-        int buttonY = this.y + 5;
-        System.out.println("[Refiller] Button position: x=" + buttonX + ", y=" + buttonY);
-        this.addDrawableChild(new QuickStackButton(buttonX, buttonY));
+        System.out.println("[Refiller] Adding QuickStack and Sort buttons to container screen");
+        
+        // Position buttons side by side in top-right corner
+        int baseX = this.x + this.backgroundWidth - 38; // Leave room for both buttons
+        int baseY = this.y + 5;
+        
+        // QuickStack button (left)
+        int qsButtonX = baseX;
+        int qsButtonY = baseY;
+        System.out.println("[Refiller] QuickStack button position: x=" + qsButtonX + ", y=" + qsButtonY);
+        this.addDrawableChild(new QuickStackButton(qsButtonX, qsButtonY));
+        
+        // Sort button (right, for container only)
+        int sortButtonX = baseX + 18; // 16px button + 2px spacing
+        int sortButtonY = baseY;
+        System.out.println("[Refiller] Sort button position: x=" + sortButtonX + ", y=" + sortButtonY);
+        this.addDrawableChild(new SortButton(sortButtonX, sortButtonY, true)); // true = container sort
     }
 }
 
