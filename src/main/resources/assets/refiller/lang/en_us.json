@@ -1,6 +1,6 @@
 {
   "key.refiller.quickstack": "QuickStack",
-  "category.refiller": "Refiller",
+  "key.category.refiller.category": "Refiller",
   
   "text.config.refiller.title": "Refiller Configuration",
   "text.config.refiller.category.general": "General Settings",
