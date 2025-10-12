@@ -27,19 +27,23 @@ public abstract class HandledScreenMixin {
         
         HandledScreen<?> self = (HandledScreen<?>) (Object) this;
         
+        System.out.println("[Refiller] HandledScreenMixin#init called for: " + self.getClass().getName());
+        
         // Only add buttons for GenericContainerScreen and ShulkerBoxScreen
         if (self instanceof GenericContainerScreen || self instanceof ShulkerBoxScreen) {
-            System.out.println("[Refiller] Adding QuickStack and Sort buttons to " + self.getClass().getSimpleName());
+            System.out.println("[Refiller] Instance check passed! Adding Sort button to container");
             
-            // Position buttons side by side in top-right corner
-            int baseX = this.x + this.backgroundWidth - 38;
-            int baseY = this.y + 5;
+            // Position sort button in top-right corner
+            int buttonX = this.x + this.backgroundWidth - 20;
+            int buttonY = this.y + 5;
             
-            // QuickStack button (left)
-            this.addDrawableChild(new QuickStackButton(baseX, baseY));
+            System.out.println("[Refiller] Button position: x=" + buttonX + ", y=" + buttonY);
             
-            // Sort button (right, for container only)
-            this.addDrawableChild(new SortButton(baseX + 18, baseY, true)); // true = container sort
+            // Sort button for container only
+            this.addDrawableChild(new SortButton(buttonX, buttonY, true)); // true = container sort
+            System.out.println("[Refiller] Sort button added successfully");
+        } else {
+            System.out.println("[Refiller] Not a container screen, skipping");
         }
     }
 }
