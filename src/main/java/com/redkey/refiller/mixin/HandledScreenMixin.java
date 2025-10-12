@@ -3,14 +3,19 @@ package com.redkey.refiller.mixin;
 import com.redkey.refiller.client.gui.QuickStackButton;
 import com.redkey.refiller.client.gui.SortButton;
 import com.redkey.refiller.config.RefillerConfig;
+import com.redkey.refiller.network.RefillerPackets;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.gui.screen.ingame.ShulkerBoxScreen;
+import net.minecraft.screen.slot.Slot;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(HandledScreen.class)
 public abstract class HandledScreenMixin extends net.minecraft.client.gui.screen.Screen {
@@ -18,6 +23,15 @@ public abstract class HandledScreenMixin extends net.minecraft.client.gui.screen
     @Shadow protected int y;
     @Shadow protected int backgroundWidth;
     @Shadow protected int backgroundHeight;
+    
+    @Shadow protected abstract Slot getSlotAt(double x, double y);
+
+    @Unique
+    private long refiller$lastClickTime = 0;
+    @Unique
+    private Slot refiller$lastClickedSlot = null;
+    @Unique
+    private SortButton refiller$sortButton = null;
 
     protected HandledScreenMixin(net.minecraft.text.Text title) {
         super(title);
@@ -46,15 +60,91 @@ public abstract class HandledScreenMixin extends net.minecraft.client.gui.screen
             
             try {
                 // Small sort button for container only
-                SortButton sortBtn = new SortButton(buttonX, buttonY, true, buttonSize, buttonSize);
-                this.addDrawableChild(sortBtn);
-                System.out.println("[Refiller] Sort button added successfully: " + sortBtn);
+                refiller$sortButton = new SortButton(buttonX, buttonY, true, buttonSize, buttonSize);
+                this.addDrawableChild(refiller$sortButton);
+                System.out.println("[Refiller] Sort button added successfully: " + refiller$sortButton);
             } catch (Exception e) {
                 System.out.println("[Refiller] ERROR adding button: " + e.getMessage());
                 e.printStackTrace();
             }
         } else {
             System.out.println("[Refiller] Not a container screen (type: " + self.getClass().getSimpleName() + "), skipping");
+        }
+    }
+    
+    @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
+    private void refiller$onMouseClicked(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
+        var cfg = RefillerConfig.get();
+        if (!cfg.enabled) return;
+        
+        // Handle middle-click on sort button
+        if (button == 2 && refiller$sortButton != null && refiller$sortButton.isMouseOver(mouseX, mouseY)) {
+            refiller$sortButton.handleMiddleClick();
+            cir.setReturnValue(true);
+            return;
+        }
+        
+        if (!cfg.enableDoubleClickSort) return;
+        
+        // Only handle left-click for double-click detection
+        if (button != 0) return;
+        
+        Slot slot = this.getSlotAt(mouseX, mouseY);
+        
+        // Check if this is an empty slot
+        if (slot == null || !slot.getStack().isEmpty()) {
+            refiller$lastClickTime = 0;
+            refiller$lastClickedSlot = null;
+            return;
+        }
+        
+        long currentTime = System.currentTimeMillis();
+        long timeSinceLastClick = currentTime - refiller$lastClickTime;
+        
+        // Double-click detected (within 500ms)
+        if (timeSinceLastClick < 500 && slot == refiller$lastClickedSlot) {
+            System.out.println("[Refiller] Double-click detected on empty slot!");
+            
+            HandledScreen<?> self = (HandledScreen<?>) (Object) this;
+            boolean isPlayerSlot = slot.inventory == MinecraftClient.getInstance().player.getInventory();
+            
+            // Determine which inventory to sort based on sortHighlightedItem config
+            if (cfg.sortHighlightedItem) {
+                // Sort only the clicked inventory
+                if (isPlayerSlot) {
+                    RefillerPackets.sendPlayerSortRequest();
+                } else {
+                    RefillerPackets.sendContainerSortRequest();
+                }
+            } else {
+                // Sort both inventories
+                if (isPlayerSlot) {
+                    RefillerPackets.sendPlayerSortRequest();
+                } else {
+                    // Sort container (and potentially player if configured)
+                    RefillerPackets.sendContainerSortRequest();
+                }
+            }
+            
+            refiller$lastClickTime = 0;
+            refiller$lastClickedSlot = null;
+            cir.setReturnValue(true);
+        } else {
+            // First click - record it
+            refiller$lastClickTime = currentTime;
+            refiller$lastClickedSlot = slot;
+        }
+    }
+    
+    @Inject(method = "mouseScrolled", at = @At("HEAD"), cancellable = true)
+    private void refiller$onMouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount, CallbackInfoReturnable<Boolean> cir) {
+        var cfg = RefillerConfig.get();
+        if (!cfg.enabled || refiller$sortButton == null) return;
+        
+        // Check if mouse is over sort button
+        if (refiller$sortButton.isMouseOver(mouseX, mouseY)) {
+            refiller$sortButton.handleScroll(verticalAmount);
+            cir.setReturnValue(true);
         }
     }
 }

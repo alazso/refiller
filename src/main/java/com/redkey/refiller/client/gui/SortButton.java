@@ -1,10 +1,17 @@
 package com.redkey.refiller.client.gui;
 
+import com.redkey.refiller.config.RefillerConfig;
+import com.redkey.refiller.config.SortMode;
 import com.redkey.refiller.network.RefillerPackets;
+import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import org.lwjgl.glfw.GLFW;
 
 public class SortButton extends ButtonWidget {
+    private final boolean isContainerSort;
+    
     public SortButton(int x, int y, boolean isContainerSort, int width, int height) {
         super(x, y, width, height, Text.literal("⇅"), // Up-down arrow for sorting
               btn -> {
@@ -15,11 +22,70 @@ public class SortButton extends ButtonWidget {
                   }
               }, 
               DEFAULT_NARRATION_SUPPLIER);
+        this.isContainerSort = isContainerSort;
+        updateTooltip();
     }
     
     // Convenience constructor for default size (player inventory)
     public SortButton(int x, int y, boolean isContainerSort) {
         this(x, y, isContainerSort, 16, 16);
+    }
+    
+    public void updateTooltip() {
+        var cfg = RefillerConfig.get();
+        SortMode mode = cfg.sortMode;
+        
+        Text tooltip = Text.empty()
+            .append(Text.literal("Sort: ").formatted(Formatting.GRAY))
+            .append(Text.literal(mode.getDisplayName()).formatted(Formatting.YELLOW, Formatting.BOLD))
+            .append(Text.literal("\n"))
+            .append(Text.literal(mode.getDescription()).formatted(Formatting.DARK_GRAY))
+            .append(Text.literal("\n\n"))
+            .append(Text.literal("Click").formatted(Formatting.AQUA))
+            .append(Text.literal(" to sort").formatted(Formatting.GRAY))
+            .append(Text.literal("\n"))
+            .append(Text.literal("Scroll").formatted(Formatting.AQUA))
+            .append(Text.literal(" to change mode").formatted(Formatting.GRAY));
+        
+        if (cfg.requireModifierToScroll) {
+            tooltip = tooltip.copy()
+                .append(Text.literal(" (hold ").formatted(Formatting.DARK_GRAY))
+                .append(Text.literal("CTRL").formatted(Formatting.YELLOW))
+                .append(Text.literal(")").formatted(Formatting.DARK_GRAY));
+        }
+        
+        this.setTooltip(Tooltip.of(tooltip));
+    }
+    
+    public void handleScroll(double verticalAmount) {
+        var cfg = RefillerConfig.get();
+        
+        // Check if modifier is required and pressed
+        boolean ctrlPressed = GLFW.glfwGetKey(net.minecraft.client.MinecraftClient.getInstance().getWindow().getHandle(), GLFW.GLFW_KEY_LEFT_CONTROL) == GLFW.GLFW_PRESS ||
+                              GLFW.glfwGetKey(net.minecraft.client.MinecraftClient.getInstance().getWindow().getHandle(), GLFW.GLFW_KEY_RIGHT_CONTROL) == GLFW.GLFW_PRESS;
+        
+        if (cfg.requireModifierToScroll && !ctrlPressed) {
+            return;
+        }
+        
+        // Cycle through sort modes
+        if (verticalAmount > 0) {
+            cfg.sortMode = cfg.sortMode.next();
+        } else if (verticalAmount < 0) {
+            cfg.sortMode = cfg.sortMode.previous();
+        }
+        
+        updateTooltip();
+        com.redkey.refiller.config.ConfigManager.save();
+    }
+    
+    public void handleMiddleClick() {
+        this.playDownSound(net.minecraft.client.MinecraftClient.getInstance().getSoundManager());
+        if (isContainerSort) {
+            RefillerPackets.sendContainerSortRequest();
+        } else {
+            RefillerPackets.sendPlayerSortRequest();
+        }
     }
 }
 

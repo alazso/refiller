@@ -149,6 +149,8 @@ public class RefillerServerLogic {
     }
 
     private static void sortInventoryRange(Inventory inv, int startSlot, int endSlot) {
+        var cfg = RefillerConfig.get();
+        
         // Collect all items in the range
         List<ItemStack> items = new ArrayList<>();
         for (int i = startSlot; i < endSlot; i++) {
@@ -186,12 +188,29 @@ public class RefillerServerLogic {
             }
         }
 
-        // Sort compacted items by: 1) Item registry ID, 2) Descending count, 3) Components
-        compacted.sort(Comparator
-            .comparing((ItemStack s) -> net.minecraft.registry.Registries.ITEM.getId(s.getItem()).toString())
-            .thenComparing((ItemStack s) -> -s.getCount()) // Descending count
-            .thenComparing((ItemStack s) -> s.getComponents().toString())
-        );
+        // Sort compacted items based on sort mode
+        switch (cfg.sortMode) {
+            case NAME -> {
+                // Sort by display name alphabetically
+                compacted.sort(Comparator
+                    .comparing((ItemStack s) -> s.getName().getString().toLowerCase())
+                    .thenComparing((ItemStack s) -> -s.getCount()) // Descending count
+                    .thenComparing((ItemStack s) -> s.getComponents().toString())
+                );
+            }
+            case CATEGORY -> {
+                // Sort by category (creative tab), then by name
+                compacted.sort(Comparator
+                    .comparing((ItemStack s) -> {
+                        var item = s.getItem();
+                        var group = item.getDefaultStack().getItem().getComponents().toString();
+                        return group;
+                    })
+                    .thenComparing((ItemStack s) -> s.getName().getString().toLowerCase())
+                    .thenComparing((ItemStack s) -> -s.getCount())
+                );
+            }
+        }
 
         // Clear the range
         for (int i = startSlot; i < endSlot; i++) {

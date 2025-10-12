@@ -13,6 +13,12 @@ public class RefillerConfig {
     public boolean playSound = true;
     public boolean showToast = true;
 
+    // Sorting options
+    public SortMode sortMode = SortMode.NAME;
+    public boolean requireModifierToScroll = false;     // Require CTRL to scroll through sort modes
+    public boolean enableDoubleClickSort = true;        // Double-click empty slot to sort
+    public boolean sortHighlightedItem = true;          // Only sort inventory under cursor
+
     // Serverless fallback (server without mod): limit to current open container only
     public boolean fallbackOpenContainerOnly = true;
 
