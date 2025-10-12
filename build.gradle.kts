@@ -1,6 +1,7 @@
 plugins {
     id("fabric-loom") version "1.11-SNAPSHOT"
     id("pl.allegro.tech.build.axion-release") version "1.18.15"
+    id("me.modmuss50.mod-publish-plugin") version "0.8.4"
     java
 }
 
@@ -49,6 +50,66 @@ tasks.processResources {
             "modid" to project.property("mod_id")!!,
             "name" to project.property("mod_name")!!
         )
+    }
+}
+
+// Publishing configuration
+publishMods {
+    file.set(tasks.remapJar.get().archiveFile)
+    changelog.set(providers.environmentVariable("CHANGELOG").orElse("See the full changelog at https://github.com/${property("github_repo")}/releases"))
+    type.set(me.modmuss50.mpp.ReleaseType.STABLE)
+    modLoaders.add("fabric")
+    displayName.set("${property("mod_name")} ${project.version}")
+
+    // CurseForge
+    curseforge {
+        accessToken.set(providers.environmentVariable("CURSEFORGE_API_KEY"))
+        projectId.set(property("curseforge_id").toString())
+        minecraftVersions.add(property("minecraft_version").toString())
+        
+        requires {
+            slug.set("fabric-api")
+        }
+        optional {
+            slug.set("modmenu")
+        }
+        optional {
+            slug.set("cloth-config")
+        }
+    }
+
+    // Modrinth
+    modrinth {
+        accessToken.set(providers.environmentVariable("MODRINTH_TOKEN"))
+        projectId.set(property("modrinth_id").toString())
+        minecraftVersions.add(property("minecraft_version").toString())
+        
+        requires {
+            slug.set("fabric-api")
+        }
+        optional {
+            slug.set("modmenu")
+        }
+        optional {
+            slug.set("cloth-config")
+        }
+    }
+
+    // GitHub Releases
+    github {
+        accessToken.set(providers.environmentVariable("GITHUB_TOKEN"))
+        repository.set(property("github_repo").toString())
+        commitish.set("main")
+        
+        // Tag is created by Axion, so we reference it
+        tagName.set("v${project.version}")
+    }
+
+    // Optional: Discord webhook for announcements
+    // Only enabled if DISCORD_WEBHOOK environment variable is set
+    discord {
+        webhookUrl.set(providers.environmentVariable("DISCORD_WEBHOOK"))
+        username.set("Refiller Updates")
     }
 }
 
