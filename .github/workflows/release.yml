@@ -45,8 +45,16 @@ jobs:
             return release.body;
           result-encoding: string
       
+      - name: Check Discord webhook status
+        run: |
+          if [ -z "${{ secrets.DISCORD_WEBHOOK }}" ]; then
+            echo "⚠️  DISCORD_WEBHOOK is not set - Discord announcements will be skipped"
+          else
+            echo "✅ DISCORD_WEBHOOK is configured"
+          fi
+      
       - name: Build and Publish to all platforms
-        run: ./gradlew build publishMods --no-daemon
+        run: ./gradlew build publishMods --no-daemon --info
         env:
           CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
