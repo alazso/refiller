@@ -74,11 +74,15 @@ public abstract class HandledScreenMixin extends net.minecraft.client.gui.screen
     }
     
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
-    private void refiller$onMouseClicked(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
+    private void refiller$onMouseClicked(net.minecraft.client.gui.Click click, boolean isDoubleClick, CallbackInfoReturnable<Boolean> cir) {
         var cfg = RefillerConfig.get();
         if (!cfg.enabled) return;
         
         HandledScreen<?> self = (HandledScreen<?>) (Object) this;
+        
+        double mouseX = click.x();
+        double mouseY = click.y();
+        int button = click.button();
         
         System.out.println("[Refiller] Screen mouseClicked: button=" + button + " at (" + mouseX + ", " + mouseY + ")");
         
