@@ -3,13 +3,13 @@ name: Release
 on:
   push:
     tags:
-      - 'v*.*.*'  # Triggers on version tags like v0.7.0, v1.0.0, etc.
+      - 'v*'  # Triggers on any tag starting with 'v' (e.g., v0.2.3, v1.0.0)
 
 permissions:
   contents: write  # Required to create releases and upload assets
 
 jobs:
-  build-and-release:
+  release:
     runs-on: ubuntu-latest
     
     steps:
@@ -32,43 +32,29 @@ jobs:
         run: ./gradlew build --no-daemon
       
       - name: Extract version from tag
-        id: get_version
-        run: echo "VERSION=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
-      
-      - name: Generate release notes
-        id: release_notes
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const { data: release } = await github.rest.repos.generateReleaseNotes({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              tag_name: context.ref.replace('refs/tags/', ''),
-            });
-            return release.body;
-          result-encoding: string
+        id: version
+        run: echo "version=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
       
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: Release ${{ steps.get_version.outputs.VERSION }}
-          body: ${{ steps.release_notes.outputs.result }}
-          draft: false
-          prerelease: false
+          name: Release ${{ steps.version.outputs.version }}
           files: |
             build/libs/refiller-*.jar
             !build/libs/*-dev*.jar
             !build/libs/*-SNAPSHOT*.jar
+          generate_release_notes: true
+          draft: false
+          prerelease: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: refiller-${{ steps.get_version.outputs.VERSION }}
+          name: refiller-${{ steps.version.outputs.version }}
           path: |
             build/libs/refiller-*.jar
             !build/libs/*-dev*.jar
             !build/libs/*-SNAPSHOT*.jar
           retention-days: 90
-

@@ -1,0 +1,62 @@
+name: Question or Support
+description: Ask a question or get help using Refiller
+title: "[Question] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have a question about using Refiller? Ask away!
+        
+        Before submitting, please check:
+        - [README documentation](https://github.com/redlynxlabs/refiller/blob/main/README.md)
+        - [Existing issues](https://github.com/redlynxlabs/refiller/issues)
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Your Question
+      description: What would you like to know?
+      placeholder: How do I... / Does Refiller support... / Why does...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: topic
+    attributes:
+      label: Question Topic
+      description: What is your question about?
+      options:
+        - Installation and setup
+        - Configuration and settings
+        - QuickStack behavior and usage
+        - Sorting modes and behavior
+        - Compatibility with other mods
+        - Performance or technical details
+        - Mod Menu integration
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional Context
+      description: |
+        Provide any relevant details about your setup:
+        - Minecraft version
+        - Refiller version
+        - Other mods installed
+        - What you've already tried
+    validations:
+      required: false
+
+  - type: textarea
+    id: config
+    attributes:
+      label: Current Configuration
+      description: If relevant, paste your current config or settings
+      placeholder: Paste config here if applicable
+    validations:
+      required: false
+
