@@ -1,5 +1,13 @@
 # Refiller
 
+[![release](https://img.shields.io/github/v/release/redlynxlabs/refiller?logo=github&style=for-the-badge)](https://github.com/redlynxlabs/refiller/releases)
+[![BUILD](https://img.shields.io/github/actions/workflow/status/redlynxlabs/refiller/ci.yml?branch=main&logo=github&style=for-the-badge&label=BUILD)](https://github.com/redlynxlabs/refiller/actions/workflows/ci.yml)
+![GitHub License](https://img.shields.io/github/license/redlynxlabs/refiller?logo=github&style=for-the-badge)
+
+[![modrinth](https://img.shields.io/badge/-modrinth-gray?style=for-the-badge&labelColor=green&labelWidth=15&logo=appveyor&logoColor=white)](https://modrinth.com/mod/refiller)
+[![curseforge](https://img.shields.io/badge/-CurseForge-gray?style=for-the-badge&logo=curseforge&labelColor=white)](https://www.curseforge.com/minecraft/mc-mods/refiller)
+[![discord](https://img.shields.io/discord/1402745018682179624?label=hologram&logo=discord&logoColor=white&style=for-the-badge)](https://discord.gg/hologram)
+
 Smart QuickStack mod for Fabric 1.21.9. Transfer matching items to nearby containers with a keybind or button.
 
 ## Features
