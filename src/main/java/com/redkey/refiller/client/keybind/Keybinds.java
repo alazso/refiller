@@ -1,0 +1,33 @@
+package com.redkey.refiller.client.keybind;
+
+import com.redkey.refiller.RefillerMod;
+import com.redkey.refiller.config.RefillerConfig;
+import com.redkey.refiller.network.RefillerPackets;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import org.lwjgl.glfw.GLFW;
+
+public class Keybinds {
+    private static KeyBinding quickstack;
+    private static final net.minecraft.client.option.KeyBinding.Category CATEGORY = 
+        net.minecraft.client.option.KeyBinding.Category.create(RefillerMod.id("category"));
+
+    public static void register() {
+        quickstack = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.refiller.quickstack",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_K,             // default K
+                CATEGORY
+        ));
+
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (quickstack.wasPressed()) {
+                if (RefillerConfig.get().enabled) {
+                    RefillerPackets.sendQuickStackRequest();
+                }
+            }
+        });
+    }
+}
+
