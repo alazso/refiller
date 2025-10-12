@@ -57,13 +57,13 @@ public class RefillerServerLogic {
         
         System.out.println("[Refiller] Total containers found: " + containersFound);
 
-        System.out.println("[Refiller] QuickStack complete. Moved into " + movedTypes + " container(s)");
+        System.out.println("[Refiller] QuickStack complete. Sorted into " + movedTypes + " container(s)");
         
         if (movedTypes > 0 && cfg.playSound) {
             world.playSound(null, p, net.minecraft.sound.SoundEvents.BLOCK_CHEST_CLOSE, net.minecraft.sound.SoundCategory.PLAYERS, 0.6f, 1.0f);
         }
         if (movedTypes > 0 && cfg.showToast && player instanceof net.minecraft.server.network.ServerPlayerEntity sp) {
-            sp.sendMessage(net.minecraft.text.Text.literal("QuickStack: moved into " + movedTypes + " container(s)."), true);
+            sp.sendMessage(net.minecraft.text.Text.literal("QuickStack: sorted into " + movedTypes + " container(s)"), true);
         }
         
         if (movedTypes == 0) {
