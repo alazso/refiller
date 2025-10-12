@@ -8,7 +8,6 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.util.Identifier;
 
 public class RefillerPackets {
     
@@ -22,11 +21,41 @@ public class RefillerPackets {
         }
     }
 
+    public record PlayerSortPayload() implements CustomPayload {
+        public static final Id<PlayerSortPayload> ID = new Id<>(RefillerMod.id("player_sort_c2s"));
+        public static final PacketCodec<PacketByteBuf, PlayerSortPayload> CODEC = PacketCodec.unit(new PlayerSortPayload());
+        
+        @Override
+        public Id<? extends CustomPayload> getId() {
+            return ID;
+        }
+    }
+
+    public record ContainerSortPayload() implements CustomPayload {
+        public static final Id<ContainerSortPayload> ID = new Id<>(RefillerMod.id("container_sort_c2s"));
+        public static final PacketCodec<PacketByteBuf, ContainerSortPayload> CODEC = PacketCodec.unit(new ContainerSortPayload());
+        
+        @Override
+        public Id<? extends CustomPayload> getId() {
+            return ID;
+        }
+    }
+
     public static void registerServer() {
         PayloadTypeRegistry.playC2S().register(QuickStackPayload.ID, QuickStackPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(PlayerSortPayload.ID, PlayerSortPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(ContainerSortPayload.ID, ContainerSortPayload.CODEC);
         
         ServerPlayNetworking.registerGlobalReceiver(QuickStackPayload.ID, (payload, context) -> {
             context.server().execute(() -> RefillerServerLogic.handleQuickStack(context.player()));
+        });
+        
+        ServerPlayNetworking.registerGlobalReceiver(PlayerSortPayload.ID, (payload, context) -> {
+            context.server().execute(() -> RefillerServerLogic.handlePlayerSort(context.player()));
+        });
+        
+        ServerPlayNetworking.registerGlobalReceiver(ContainerSortPayload.ID, (payload, context) -> {
+            context.server().execute(() -> RefillerServerLogic.handleContainerSort(context.player()));
         });
     }
 
@@ -86,6 +115,36 @@ public class RefillerPackets {
             System.out.println("[Refiller CLIENT] Cannot send packet - server doesn't support Refiller");
             if (mc != null && mc.player != null) {
                 mc.player.sendMessage(net.minecraft.text.Text.literal("Refiller: Server support not detected (limited functionality)."), true);
+            }
+        }
+    }
+
+    public static void sendPlayerSortRequest() {
+        System.out.println("[Refiller] sendPlayerSortRequest called");
+        var mc = net.minecraft.client.MinecraftClient.getInstance();
+        
+        if (ClientPlayNetworking.canSend(PlayerSortPayload.ID)) {
+            System.out.println("[Refiller CLIENT] Sending PlayerSort packet to server");
+            ClientPlayNetworking.send(new PlayerSortPayload());
+        } else {
+            System.out.println("[Refiller CLIENT] Cannot send packet - server doesn't support Refiller");
+            if (mc != null && mc.player != null) {
+                mc.player.sendMessage(net.minecraft.text.Text.literal("Refiller: Server support not detected."), true);
+            }
+        }
+    }
+
+    public static void sendContainerSortRequest() {
+        System.out.println("[Refiller] sendContainerSortRequest called");
+        var mc = net.minecraft.client.MinecraftClient.getInstance();
+        
+        if (ClientPlayNetworking.canSend(ContainerSortPayload.ID)) {
+            System.out.println("[Refiller CLIENT] Sending ContainerSort packet to server");
+            ClientPlayNetworking.send(new ContainerSortPayload());
+        } else {
+            System.out.println("[Refiller CLIENT] Cannot send packet - server doesn't support Refiller");
+            if (mc != null && mc.player != null) {
+                mc.player.sendMessage(net.minecraft.text.Text.literal("Refiller: Server support not detected."), true);
             }
         }
     }
