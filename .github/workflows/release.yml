@@ -52,7 +52,7 @@ jobs:
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: refiller-${{ steps.version.outputs.version }}
+          name: ${{ github.event.repository.name }} v${{ steps.version.outputs.version }}
           path: |
             build/libs/refiller-*.jar
             !build/libs/*-dev*.jar
