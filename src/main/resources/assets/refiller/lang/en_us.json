@@ -1,0 +1,34 @@
+{
+  "key.refiller.quickstack": "QuickStack",
+  "category.refiller": "Refiller",
+  
+  "text.config.refiller.title": "Refiller Configuration",
+  "text.config.refiller.category.general": "General Settings",
+  "text.config.refiller.category.behavior": "Behavior",
+  "text.config.refiller.category.feedback": "Feedback & UX",
+  
+  "text.config.refiller.enabled": "Enable Mod",
+  "text.config.refiller.enabled.tooltip": "Master toggle for Refiller functionality. Disable to turn off all QuickStack features.",
+  
+  "text.config.refiller.range": "Horizontal Range",
+  "text.config.refiller.range.tooltip": "How many blocks horizontally (X/Z axis) to search for containers.\nDefault: 6 blocks",
+  
+  "text.config.refiller.rangeY": "Vertical Range",
+  "text.config.refiller.rangeY.tooltip": "How many blocks vertically (Y axis) to search for containers.\nDefault: 3 blocks",
+  
+  "text.config.refiller.ignoreHotbar": "Ignore Hotbar",
+  "text.config.refiller.ignoreHotbar.tooltip": "If enabled, items in hotbar slots (1-9) will not be moved.\nRecommended: ON - keeps your tools and quick-access items safe.",
+  
+  "text.config.refiller.allowEmptyDeposit": "Allow Empty Deposit",
+  "text.config.refiller.allowEmptyDeposit.tooltip": "If enabled, items can be deposited into empty containers.\nIf disabled, items only go into containers already containing that item type.\nRecommended: OFF - prevents clutter and maintains organization.",
+  
+  "text.config.refiller.playSound": "Play Sound",
+  "text.config.refiller.playSound.tooltip": "Play a chest close sound when items are successfully transferred.",
+  
+  "text.config.refiller.showToast": "Show Message",
+  "text.config.refiller.showToast.tooltip": "Display an action bar message showing how many containers items were moved into.",
+  
+  "text.config.refiller.fallbackOpenContainerOnly": "Fallback: Open Container Only",
+  "text.config.refiller.fallbackOpenContainerOnly.tooltip": "On servers without Refiller installed, limit to currently open container only.\n(This feature is not yet implemented - reserved for future use)"
+}
+
