@@ -53,62 +53,19 @@ public class SortButton extends ButtonWidget {
             .append(Text.literal("\n"))
             .append(Text.literal(mode.getDescription()).formatted(Formatting.DARK_GRAY))
             .append(Text.literal("\n\n"))
-            .append(Text.literal("Click").formatted(Formatting.AQUA))
+            .append(Text.literal("Left-Click").formatted(Formatting.AQUA))
             .append(Text.literal(" to sort").formatted(Formatting.GRAY))
             .append(Text.literal("\n"))
-            .append(Text.literal("Scroll").formatted(Formatting.AQUA))
+            .append(Text.literal("Right-Click").formatted(Formatting.AQUA))
             .append(Text.literal(" to change mode").formatted(Formatting.GRAY));
-        
-        if (cfg.requireModifierToScroll) {
-            tooltip = tooltip.copy()
-                .append(Text.literal(" (hold ").formatted(Formatting.DARK_GRAY))
-                .append(Text.literal("CTRL").formatted(Formatting.YELLOW))
-                .append(Text.literal(")").formatted(Formatting.DARK_GRAY));
-        }
         
         this.setTooltip(Tooltip.of(tooltip));
     }
     
     
-    public void handleMiddleClick() {
-        this.playDownSound(net.minecraft.client.MinecraftClient.getInstance().getSoundManager());
-        if (isContainerSort) {
-            RefillerPackets.sendContainerSortRequest();
-        } else {
-            RefillerPackets.sendPlayerSortRequest();
-        }
-    }
-    
-    @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double verticalAmount, double horizontalAmount) {
-        System.out.println("[Refiller] SortButton.mouseScrolled called! verticalAmount=" + verticalAmount);
-        
-        var cfg = RefillerConfig.get();
-        
-        // Check if we need modifier key
-        boolean ctrlPressed = GLFW.glfwGetKey(net.minecraft.client.MinecraftClient.getInstance().getWindow().getHandle(), GLFW.GLFW_KEY_LEFT_CONTROL) == GLFW.GLFW_PRESS ||
-                              GLFW.glfwGetKey(net.minecraft.client.MinecraftClient.getInstance().getWindow().getHandle(), GLFW.GLFW_KEY_RIGHT_CONTROL) == GLFW.GLFW_PRESS;
-        
-        if (cfg.requireModifierToScroll && !ctrlPressed) {
-            System.out.println("[Refiller] Modifier required but not pressed, ignoring scroll");
-            return false;
-        }
-        
-        SortMode oldMode = cfg.sortMode;
-        
-        // Cycle through sort modes
-        if (verticalAmount > 0) {
-            cfg.sortMode = cfg.sortMode.next();
-        } else if (verticalAmount < 0) {
-            cfg.sortMode = cfg.sortMode.previous();
-        }
-        
-        System.out.println("[Refiller] Sort mode changed: " + oldMode + " -> " + cfg.sortMode);
-        
-        updateTooltip();
-        com.redkey.refiller.config.ConfigManager.save();
-        
-        return true;
+    // Make isContainerSort accessible from mixin
+    public boolean isContainerSort() {
+        return isContainerSort;
     }
 }
 

@@ -3,6 +3,7 @@ package com.redkey.refiller.mixin;
 import com.redkey.refiller.client.gui.QuickStackButton;
 import com.redkey.refiller.client.gui.SortButton;
 import com.redkey.refiller.config.RefillerConfig;
+import com.redkey.refiller.config.SortMode;
 import com.redkey.refiller.network.RefillerPackets;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
@@ -79,16 +80,49 @@ public abstract class HandledScreenMixin extends net.minecraft.client.gui.screen
         
         HandledScreen<?> self = (HandledScreen<?>) (Object) this;
         
-        // Handle middle-click on sort buttons
-        if (button == 2) {
+        System.out.println("[Refiller] Screen mouseClicked: button=" + button + " at (" + mouseX + ", " + mouseY + ")");
+        
+        // Handle right-click on sort buttons to change mode
+        if (button == 1) {
             for (var element : self.children()) {
                 if (element instanceof SortButton sortBtn && sortBtn.isMouseOver(mouseX, mouseY)) {
-                    sortBtn.handleMiddleClick();
+                    System.out.println("[Refiller] Right-click detected on SortButton!");
+                    
+                    SortMode oldMode = cfg.sortMode;
+                    cfg.sortMode = cfg.sortMode.next();
+                    
+                    System.out.println("[Refiller] Sort mode changed: " + oldMode + " -> " + cfg.sortMode);
+                    
+                    sortBtn.updateTooltip();
+                    com.redkey.refiller.config.ConfigManager.save();
+                    
+                    // Play sound feedback
+                    sortBtn.playDownSound(net.minecraft.client.MinecraftClient.getInstance().getSoundManager());
+                    
                     cir.setReturnValue(true);
                     return;
                 }
             }
-            return; // Don't continue to double-click logic for middle-click
+        }
+        
+        // Handle middle-click on sort buttons to sort
+        if (button == 2) {
+            for (var element : self.children()) {
+                if (element instanceof SortButton sortBtn && sortBtn.isMouseOver(mouseX, mouseY)) {
+                    System.out.println("[Refiller] Middle-click detected on SortButton, performing sort");
+                    sortBtn.playDownSound(net.minecraft.client.MinecraftClient.getInstance().getSoundManager());
+                    
+                    // Trigger the button's sort action
+                    if (sortBtn.isContainerSort()) {
+                        RefillerPackets.sendContainerSortRequest();
+                    } else {
+                        RefillerPackets.sendPlayerSortRequest();
+                    }
+                    
+                    cir.setReturnValue(true);
+                    return;
+                }
+            }
         }
         
         if (!cfg.enableDoubleClickSort) return;
