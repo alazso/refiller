@@ -36,15 +36,17 @@ public abstract class HandledScreenMixin extends net.minecraft.client.gui.screen
             System.out.println("[Refiller] Instance check passed! Adding Sort button to container");
             System.out.println("[Refiller] Screen dimensions: x=" + this.x + ", y=" + this.y + ", width=" + this.backgroundWidth + ", height=" + this.backgroundHeight);
             
-            // Position sort button in top-right corner (middle-click on vanilla!)
-            int buttonX = this.x + this.backgroundWidth - 20;
-            int buttonY = this.y + 5;
+            // Position small sort button in the title bar area
+            // Title bar is typically at y + 6, and we want to fit in the top bar
+            int buttonSize = 9; // Small 9x9 button to fit in title bar
+            int buttonX = this.x + this.backgroundWidth - buttonSize - 5; // 5px from right edge
+            int buttonY = this.y + 5; // 5px from top (in title bar area)
             
-            System.out.println("[Refiller] Calculated button position: x=" + buttonX + ", y=" + buttonY);
+            System.out.println("[Refiller] Calculated button position: x=" + buttonX + ", y=" + buttonY + ", size=" + buttonSize);
             
             try {
-                // Sort button for container only
-                SortButton sortBtn = new SortButton(buttonX, buttonY, true);
+                // Small sort button for container only
+                SortButton sortBtn = new SortButton(buttonX, buttonY, true, buttonSize, buttonSize);
                 this.addDrawableChild(sortBtn);
                 System.out.println("[Refiller] Sort button added successfully: " + sortBtn);
             } catch (Exception e) {
