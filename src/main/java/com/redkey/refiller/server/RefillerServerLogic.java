@@ -49,13 +49,18 @@ public class RefillerServerLogic {
             if (!(be instanceof Inventory inv)) continue;
             
             containersFound++;
-            System.out.println("[Refiller] Found container at " + pos + " (" + inv.getClass().getSimpleName() + ") with " + inv.size() + " slots");
+            System.out.println("[Refiller] Found container #" + containersFound + " at " + pos + " (" + inv.getClass().getSimpleName() + ") with " + inv.size() + " slots");
 
             boolean moved = InvUtil.quickStackInto(player, inv, snap, cfg.allowEmptyDeposit, cfg.ignoreHotbar);
-            if (moved) containerCount++;
+            if (moved) {
+                containerCount++;
+                System.out.println("[Refiller] ✓ Items moved into container #" + containersFound + " (total containers with items: " + containerCount + ")");
+            } else {
+                System.out.println("[Refiller] ✗ No items moved into container #" + containersFound + " (full or no matching items)");
+            }
         }
         
-        System.out.println("[Refiller] Total containers found: " + containersFound);
+        System.out.println("[Refiller] Summary: Found " + containersFound + " containers, moved items into " + containerCount + " of them");
 
         System.out.println("[Refiller] QuickStack complete. Sorted into " + containerCount + " container(s)");
         
