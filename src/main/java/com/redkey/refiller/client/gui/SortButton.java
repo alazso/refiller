@@ -62,7 +62,6 @@ public class SortButton extends ButtonWidget {
         this.setTooltip(Tooltip.of(tooltip));
     }
     
-    
     // Make isContainerSort accessible from mixin
     public boolean isContainerSort() {
         return isContainerSort;

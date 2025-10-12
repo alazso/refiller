@@ -102,6 +102,33 @@ public abstract class HandledScreenMixin extends net.minecraft.client.gui.screen
                     return;
                 }
             }
+            
+            // Handle middle-click on empty slots to sort (like double-click)
+            Slot slot = this.getSlotAt(mouseX, mouseY);
+            if (slot != null && slot.getStack().isEmpty()) {
+                System.out.println("[Refiller] Middle-click on empty slot detected!");
+                boolean isPlayerSlot = slot.inventory == MinecraftClient.getInstance().player.getInventory();
+                
+                // Determine which inventory to sort based on sortHighlightedItem config
+                if (cfg.sortHighlightedItem) {
+                    // Sort only the clicked inventory
+                    if (isPlayerSlot) {
+                        RefillerPackets.sendPlayerSortRequest();
+                    } else {
+                        RefillerPackets.sendContainerSortRequest();
+                    }
+                } else {
+                    // Sort both inventories
+                    if (isPlayerSlot) {
+                        RefillerPackets.sendPlayerSortRequest();
+                    } else {
+                        RefillerPackets.sendContainerSortRequest();
+                    }
+                }
+                
+                cir.setReturnValue(true);
+                return;
+            }
         }
         
         if (!cfg.enableDoubleClickSort) return;
