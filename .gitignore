@@ -20,7 +20,7 @@ bin/
 
 # Fabric
 run/
-config/
+/config/
 
 # OS
 .DS_Store
