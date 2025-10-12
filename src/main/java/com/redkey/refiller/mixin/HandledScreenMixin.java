@@ -17,6 +17,7 @@ public abstract class HandledScreenMixin {
     @Shadow protected int x;
     @Shadow protected int y;
     @Shadow protected int backgroundWidth;
+    @Shadow protected int backgroundHeight;
     
     @Shadow
     protected abstract <T extends net.minecraft.client.gui.Element & net.minecraft.client.gui.Drawable & net.minecraft.client.gui.Selectable> T addDrawableChild(T drawableElement);
@@ -32,18 +33,25 @@ public abstract class HandledScreenMixin {
         // Only add buttons for GenericContainerScreen and ShulkerBoxScreen
         if (self instanceof GenericContainerScreen || self instanceof ShulkerBoxScreen) {
             System.out.println("[Refiller] Instance check passed! Adding Sort button to container");
+            System.out.println("[Refiller] Screen dimensions: x=" + this.x + ", y=" + this.y + ", width=" + this.backgroundWidth + ", height=" + this.backgroundHeight);
             
-            // Position sort button in top-right corner
+            // Position sort button in top-right corner (middle-click on vanilla!)
             int buttonX = this.x + this.backgroundWidth - 20;
             int buttonY = this.y + 5;
             
-            System.out.println("[Refiller] Button position: x=" + buttonX + ", y=" + buttonY);
+            System.out.println("[Refiller] Calculated button position: x=" + buttonX + ", y=" + buttonY);
             
-            // Sort button for container only
-            this.addDrawableChild(new SortButton(buttonX, buttonY, true)); // true = container sort
-            System.out.println("[Refiller] Sort button added successfully");
+            try {
+                // Sort button for container only
+                SortButton sortBtn = new SortButton(buttonX, buttonY, true);
+                this.addDrawableChild(sortBtn);
+                System.out.println("[Refiller] Sort button added successfully: " + sortBtn);
+            } catch (Exception e) {
+                System.out.println("[Refiller] ERROR adding button: " + e.getMessage());
+                e.printStackTrace();
+            }
         } else {
-            System.out.println("[Refiller] Not a container screen, skipping");
+            System.out.println("[Refiller] Not a container screen (type: " + self.getClass().getSimpleName() + "), skipping");
         }
     }
 }
