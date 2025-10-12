@@ -3,9 +3,8 @@
   "package": "com.redkey.refiller.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "GenericContainerScreenMixin",
-    "InventoryScreenMixin",
-    "ShulkerBoxScreenMixin"
+    "HandledScreenMixin",
+    "InventoryScreenMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }
