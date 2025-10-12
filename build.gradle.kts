@@ -4,8 +4,15 @@ plugins {
     java
 }
 
+scmVersion {
+    tag {
+        prefix.set("v")
+    }
+    useHighestVersion.set(true)
+}
+
 group = property("maven_group")!!
-version = property("mod_version")!!
+version = scmVersion.version
 
 java {
     toolchain.languageVersion.set(JavaLanguageVersion.of(property("java_version").toString()))
