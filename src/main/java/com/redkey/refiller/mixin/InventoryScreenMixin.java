@@ -22,22 +22,13 @@ public abstract class InventoryScreenMixin extends HandledScreen<PlayerScreenHan
     @Inject(method = "init", at = @At("TAIL"))
     private void refiller$addButtons(CallbackInfo ci) {
         if (!RefillerConfig.get().enabled) return;
-        System.out.println("[Refiller] Adding QuickStack and Sort buttons to inventory screen");
         
         // Position buttons side by side in top-right corner
         int baseX = this.x + this.backgroundWidth - 38; // Leave room for both buttons
         int baseY = this.y + 5;
         
-        // QuickStack button (left)
-        int qsButtonX = baseX;
-        int qsButtonY = baseY;
-        System.out.println("[Refiller] QuickStack button position: x=" + qsButtonX + ", y=" + qsButtonY);
-        this.addDrawableChild(new QuickStackButton(qsButtonX, qsButtonY));
-        
-        // Sort button (right, for player inventory)
-        int sortButtonX = baseX + 18; // 16px button + 2px spacing
-        int sortButtonY = baseY;
-        System.out.println("[Refiller] Sort button position: x=" + sortButtonX + ", y=" + sortButtonY);
-        this.addDrawableChild(new SortButton(sortButtonX, sortButtonY, false)); // false = player sort
+        // QuickStack button (left) + Sort button (right, for player inventory)
+        this.addDrawableChild(new QuickStackButton(baseX, baseY));
+        this.addDrawableChild(new SortButton(baseX + 18, baseY, false)); // false = player sort
     }
 }
