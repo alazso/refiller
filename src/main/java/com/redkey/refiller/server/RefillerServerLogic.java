@@ -5,8 +5,16 @@ import com.redkey.refiller.util.InvUtil;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.item.ItemStack;
+import net.minecraft.screen.ScreenHandler;
+import net.minecraft.screen.slot.Slot;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 public class RefillerServerLogic {
 
@@ -61,6 +69,131 @@ public class RefillerServerLogic {
         if (movedTypes == 0) {
             System.out.println("[Refiller] No items moved - check if containers exist and contain matching items");
         }
+    }
+
+    public static void handlePlayerSort(PlayerEntity player) {
+        System.out.println("[Refiller] handlePlayerSort called for player: " + player.getName().getString());
+        var cfg = RefillerConfig.get();
+        if (!cfg.enabled) {
+            System.out.println("[Refiller] Mod is disabled in config");
+            return;
+        }
+
+        var inv = player.getInventory();
+        
+        // Sort main inventory (slots 9-35) and optionally hotbar (slots 0-8)
+        int startSlot = cfg.ignoreHotbar ? 9 : 0;
+        int endSlot = 36; // Up to but not including slot 36 (armor starts at 36)
+        
+        System.out.println("[Refiller] Sorting player inventory from slot " + startSlot + " to " + (endSlot - 1));
+        sortInventoryRange(inv, startSlot, endSlot);
+        
+        if (cfg.playSound && player.getEntityWorld() instanceof ServerWorld world) {
+            world.playSound(null, player.getBlockPos(), net.minecraft.sound.SoundEvents.ENTITY_ITEM_PICKUP, 
+                           net.minecraft.sound.SoundCategory.PLAYERS, 0.4f, 1.2f);
+        }
+        
+        System.out.println("[Refiller] Player inventory sorted");
+    }
+
+    public static void handleContainerSort(PlayerEntity player) {
+        System.out.println("[Refiller] handleContainerSort called for player: " + player.getName().getString());
+        var cfg = RefillerConfig.get();
+        if (!cfg.enabled) {
+            System.out.println("[Refiller] Mod is disabled in config");
+            return;
+        }
+
+        if (!(player instanceof ServerPlayerEntity serverPlayer)) {
+            System.out.println("[Refiller] Player is not a ServerPlayerEntity");
+            return;
+        }
+
+        ScreenHandler handler = serverPlayer.currentScreenHandler;
+        if (handler == null || handler == serverPlayer.playerScreenHandler) {
+            System.out.println("[Refiller] No container screen open");
+            return;
+        }
+
+        // Find the container inventory (not player inventory slots)
+        // Container slots are typically at the beginning of the screen handler
+        List<Slot> containerSlots = new ArrayList<>();
+        for (Slot slot : handler.slots) {
+            if (slot.inventory != player.getInventory()) {
+                containerSlots.add(slot);
+            }
+        }
+
+        if (containerSlots.isEmpty()) {
+            System.out.println("[Refiller] No container slots found");
+            return;
+        }
+
+        // Get the container inventory
+        Inventory containerInv = containerSlots.get(0).inventory;
+        System.out.println("[Refiller] Sorting container with " + containerInv.size() + " slots");
+        
+        sortInventoryRange(containerInv, 0, containerInv.size());
+        
+        if (cfg.playSound && player.getEntityWorld() instanceof ServerWorld world) {
+            world.playSound(null, player.getBlockPos(), net.minecraft.sound.SoundEvents.ENTITY_ITEM_PICKUP, 
+                           net.minecraft.sound.SoundCategory.PLAYERS, 0.4f, 1.2f);
+        }
+        
+        System.out.println("[Refiller] Container sorted");
+    }
+
+    private static void sortInventoryRange(Inventory inv, int startSlot, int endSlot) {
+        // Collect all items in the range
+        List<ItemStack> items = new ArrayList<>();
+        for (int i = startSlot; i < endSlot; i++) {
+            ItemStack stack = inv.getStack(i);
+            if (!stack.isEmpty()) {
+                items.add(stack.copy());
+            }
+        }
+
+        // Sort items by: 1) Item registry ID, 2) Descending count, 3) Components
+        items.sort(Comparator
+            .comparing((ItemStack s) -> net.minecraft.registry.Registries.ITEM.getId(s.getItem()).toString())
+            .thenComparing((ItemStack s) -> -s.getCount()) // Descending count
+            .thenComparing((ItemStack s) -> s.getComponents().toString())
+        );
+
+        // Clear the range
+        for (int i = startSlot; i < endSlot; i++) {
+            inv.setStack(i, ItemStack.EMPTY);
+        }
+
+        // Place sorted items back, compacting stacks where possible
+        int slotIndex = startSlot;
+        for (ItemStack stack : items) {
+            while (!stack.isEmpty() && slotIndex < endSlot) {
+                // Try to merge with existing stack in the slot
+                ItemStack slotStack = inv.getStack(slotIndex);
+                
+                if (slotStack.isEmpty()) {
+                    // Place the stack in the empty slot
+                    inv.setStack(slotIndex, stack.copy());
+                    stack.setCount(0);
+                } else if (ItemStack.areItemsAndComponentsEqual(stack, slotStack)) {
+                    // Merge stacks
+                    int space = slotStack.getMaxCount() - slotStack.getCount();
+                    int toAdd = Math.min(space, stack.getCount());
+                    slotStack.increment(toAdd);
+                    stack.decrement(toAdd);
+                    inv.setStack(slotIndex, slotStack);
+                } else {
+                    // Can't merge, move to next slot
+                    slotIndex++;
+                    continue;
+                }
+                
+                slotIndex++;
+            }
+        }
+
+        inv.markDirty();
     }
 }
 
