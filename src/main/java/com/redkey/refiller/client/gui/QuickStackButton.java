@@ -1,6 +1,6 @@
-package com.redkey.refiller.client.gui;
+package sh.redkey.refiller.client.gui;
 
-import com.redkey.refiller.network.RefillerPackets;
+import sh.redkey.refiller.network.RefillerPackets;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 

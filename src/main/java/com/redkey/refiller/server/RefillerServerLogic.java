@@ -1,7 +1,7 @@
-package com.redkey.refiller.server;
+package sh.redkey.refiller.server;
 
-import com.redkey.refiller.config.RefillerConfig;
-import com.redkey.refiller.util.InvUtil;
+import sh.redkey.refiller.config.RefillerConfig;
+import sh.redkey.refiller.util.InvUtil;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;

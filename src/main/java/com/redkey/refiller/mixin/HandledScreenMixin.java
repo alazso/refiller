@@ -1,10 +1,10 @@
-package com.redkey.refiller.mixin;
+package sh.redkey.refiller.mixin;
 
-import com.redkey.refiller.client.gui.QuickStackButton;
-import com.redkey.refiller.client.gui.SortButton;
-import com.redkey.refiller.config.RefillerConfig;
-import com.redkey.refiller.config.SortMode;
-import com.redkey.refiller.network.RefillerPackets;
+import sh.redkey.refiller.client.gui.QuickStackButton;
+import sh.redkey.refiller.client.gui.SortButton;
+import sh.redkey.refiller.config.RefillerConfig;
+import sh.redkey.refiller.config.SortMode;
+import sh.redkey.refiller.network.RefillerPackets;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
@@ -94,7 +94,7 @@ public abstract class HandledScreenMixin extends net.minecraft.client.gui.screen
                     System.out.println("[Refiller] Sort mode changed: " + oldMode + " -> " + cfg.sortMode);
                     
                     sortBtn.updateTooltip();
-                    com.redkey.refiller.config.ConfigManager.save();
+                    sh.redkey.refiller.config.ConfigManager.save();
                     
                     // Play sound feedback
                     sortBtn.playDownSound(net.minecraft.client.MinecraftClient.getInstance().getSoundManager());

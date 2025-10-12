@@ -1,4 +1,4 @@
-package com.redkey.refiller.util;
+package sh.redkey.refiller.util;
 
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;

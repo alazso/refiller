@@ -1,4 +1,4 @@
-package com.redkey.refiller.config;
+package sh.redkey.refiller.config;
 
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;

@@ -1,8 +1,8 @@
-package com.redkey.refiller.mixin;
+package sh.redkey.refiller.mixin;
 
-import com.redkey.refiller.client.gui.QuickStackButton;
-import com.redkey.refiller.client.gui.SortButton;
-import com.redkey.refiller.config.RefillerConfig;
+import sh.redkey.refiller.client.gui.QuickStackButton;
+import sh.redkey.refiller.client.gui.SortButton;
+import sh.redkey.refiller.config.RefillerConfig;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.entity.player.PlayerInventory;

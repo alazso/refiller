@@ -10,9 +10,9 @@
   "icon": "assets/refiller/icon.png",
   "environment": "*",
   "entrypoints": {
-    "main": ["com.redkey.refiller.RefillerMod"],
-    "client": ["com.redkey.refiller.client.RefillerClient"],
-    "modmenu": ["com.redkey.refiller.config.ModMenuIntegration"]
+    "main": ["sh.redkey.refiller.RefillerMod"],
+    "client": ["sh.redkey.refiller.client.RefillerClient"],
+    "modmenu": ["sh.redkey.refiller.config.ModMenuIntegration"]
   },
   "depends": {
     "fabricloader": ">=0.16.9",

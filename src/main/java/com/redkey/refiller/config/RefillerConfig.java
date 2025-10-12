@@ -1,4 +1,4 @@
-package com.redkey.refiller.config;
+package sh.redkey.refiller.config;
 
 public class RefillerConfig {
     public boolean enabled = true;

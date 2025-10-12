@@ -1,8 +1,8 @@
-package com.redkey.refiller.client.gui;
+package sh.redkey.refiller.client.gui;
 
-import com.redkey.refiller.config.RefillerConfig;
-import com.redkey.refiller.config.SortMode;
-import com.redkey.refiller.network.RefillerPackets;
+import sh.redkey.refiller.config.RefillerConfig;
+import sh.redkey.refiller.config.SortMode;
+import sh.redkey.refiller.network.RefillerPackets;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;

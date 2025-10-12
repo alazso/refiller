@@ -1,8 +1,8 @@
-package com.redkey.refiller.client.keybind;
+package sh.redkey.refiller.client.keybind;
 
-import com.redkey.refiller.RefillerMod;
-import com.redkey.refiller.config.RefillerConfig;
-import com.redkey.refiller.network.RefillerPackets;
+import sh.redkey.refiller.RefillerMod;
+import sh.redkey.refiller.config.RefillerConfig;
+import sh.redkey.refiller.network.RefillerPackets;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;

@@ -1,4 +1,4 @@
-package com.redkey.refiller.config;
+package sh.redkey.refiller.config;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;

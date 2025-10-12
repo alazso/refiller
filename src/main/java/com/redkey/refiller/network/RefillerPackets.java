@@ -1,7 +1,7 @@
-package com.redkey.refiller.network;
+package sh.redkey.refiller.network;
 
-import com.redkey.refiller.RefillerMod;
-import com.redkey.refiller.server.RefillerServerLogic;
+import sh.redkey.refiller.RefillerMod;
+import sh.redkey.refiller.server.RefillerServerLogic;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;

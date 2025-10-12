@@ -1,8 +1,8 @@
-package com.redkey.refiller.client;
+package sh.redkey.refiller.client;
 
-import com.redkey.refiller.config.ConfigManager;
-import com.redkey.refiller.client.keybind.Keybinds;
-import com.redkey.refiller.network.RefillerPackets;
+import sh.redkey.refiller.config.ConfigManager;
+import sh.redkey.refiller.client.keybind.Keybinds;
+import sh.redkey.refiller.network.RefillerPackets;
 import net.fabricmc.api.ClientModInitializer;
 
 public class RefillerClient implements ClientModInitializer {
