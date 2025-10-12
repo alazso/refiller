@@ -19,7 +19,7 @@ public abstract class InventoryScreenMixin extends HandledScreen<PlayerScreenHan
         super(handler, inventory, title); 
     }
 
-    @Inject(method = "init", at = @At("TAIL"), remap = false)
+    @Inject(method = "init", at = @At("TAIL"))
     private void refiller$addButtons(CallbackInfo ci) {
         if (!RefillerConfig.get().enabled) return;
         System.out.println("[Refiller] Adding QuickStack and Sort buttons to inventory screen");
