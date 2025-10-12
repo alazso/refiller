@@ -81,8 +81,8 @@ public class RefillerServerLogic {
 
         var inv = player.getInventory();
         
-        // Sort main inventory (slots 9-35) and optionally hotbar (slots 0-8)
-        int startSlot = cfg.ignoreHotbar ? 9 : 0;
+        // Sort main inventory only (slots 9-35), ALWAYS ignore hotbar for sort button
+        int startSlot = 9;
         int endSlot = 36; // Up to but not including slot 36 (armor starts at 36)
         
         System.out.println("[Refiller] Sorting player inventory from slot " + startSlot + " to " + (endSlot - 1));
@@ -153,8 +153,36 @@ public class RefillerServerLogic {
             }
         }
 
-        // Sort items by: 1) Item registry ID, 2) Descending count, 3) Components
-        items.sort(Comparator
+        // First, COMPACT items of the same type together
+        List<ItemStack> compacted = new ArrayList<>();
+        for (ItemStack stack : items) {
+            boolean merged = false;
+            // Try to merge with existing compacted stacks
+            for (ItemStack existing : compacted) {
+                if (ItemStack.areItemsAndComponentsEqual(stack, existing)) {
+                    int space = existing.getMaxCount() - existing.getCount();
+                    int toAdd = Math.min(space, stack.getCount());
+                    existing.increment(toAdd);
+                    stack.decrement(toAdd);
+                    
+                    // If there's still remainder, continue to next iteration
+                    if (stack.getCount() > 0) {
+                        continue;
+                    } else {
+                        merged = true;
+                        break;
+                    }
+                }
+            }
+            
+            // If we couldn't fully merge, add the remaining stack
+            if (!merged && !stack.isEmpty()) {
+                compacted.add(stack.copy());
+            }
+        }
+
+        // Sort compacted items by: 1) Item registry ID, 2) Descending count, 3) Components
+        compacted.sort(Comparator
             .comparing((ItemStack s) -> net.minecraft.registry.Registries.ITEM.getId(s.getItem()).toString())
             .thenComparing((ItemStack s) -> -s.getCount()) // Descending count
             .thenComparing((ItemStack s) -> s.getComponents().toString())
@@ -165,32 +193,12 @@ public class RefillerServerLogic {
             inv.setStack(i, ItemStack.EMPTY);
         }
 
-        // Place sorted items back, compacting stacks where possible
+        // Place sorted and compacted items back
         int slotIndex = startSlot;
-        for (ItemStack stack : items) {
-            while (!stack.isEmpty() && slotIndex < endSlot) {
-                // Try to merge with existing stack in the slot
-                ItemStack slotStack = inv.getStack(slotIndex);
-                
-                if (slotStack.isEmpty()) {
-                    // Place the stack in the empty slot
-                    inv.setStack(slotIndex, stack.copy());
-                    stack.setCount(0);
-                } else if (ItemStack.areItemsAndComponentsEqual(stack, slotStack)) {
-                    // Merge stacks
-                    int space = slotStack.getMaxCount() - slotStack.getCount();
-                    int toAdd = Math.min(space, stack.getCount());
-                    slotStack.increment(toAdd);
-                    stack.decrement(toAdd);
-                    inv.setStack(slotIndex, slotStack);
-                } else {
-                    // Can't merge, move to next slot
-                    slotIndex++;
-                    continue;
-                }
-                
-                slotIndex++;
-            }
+        for (ItemStack stack : compacted) {
+            if (slotIndex >= endSlot) break;
+            inv.setStack(slotIndex, stack.copy());
+            slotIndex++;
         }
 
         inv.markDirty();
