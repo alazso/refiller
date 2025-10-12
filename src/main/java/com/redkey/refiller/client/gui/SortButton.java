@@ -70,15 +70,21 @@ public class SortButton extends ButtonWidget {
     }
     
     public void handleScroll(double verticalAmount) {
+        System.out.println("[Refiller] handleScroll called! verticalAmount=" + verticalAmount);
         var cfg = RefillerConfig.get();
         
         // Check if modifier is required and pressed
         boolean ctrlPressed = GLFW.glfwGetKey(net.minecraft.client.MinecraftClient.getInstance().getWindow().getHandle(), GLFW.GLFW_KEY_LEFT_CONTROL) == GLFW.GLFW_PRESS ||
                               GLFW.glfwGetKey(net.minecraft.client.MinecraftClient.getInstance().getWindow().getHandle(), GLFW.GLFW_KEY_RIGHT_CONTROL) == GLFW.GLFW_PRESS;
         
+        System.out.println("[Refiller] requireModifierToScroll=" + cfg.requireModifierToScroll + ", ctrlPressed=" + ctrlPressed);
+        
         if (cfg.requireModifierToScroll && !ctrlPressed) {
+            System.out.println("[Refiller] Modifier required but not pressed, ignoring scroll");
             return;
         }
+        
+        SortMode oldMode = cfg.sortMode;
         
         // Cycle through sort modes
         if (verticalAmount > 0) {
@@ -86,6 +92,8 @@ public class SortButton extends ButtonWidget {
         } else if (verticalAmount < 0) {
             cfg.sortMode = cfg.sortMode.previous();
         }
+        
+        System.out.println("[Refiller] Sort mode changed: " + oldMode + " -> " + cfg.sortMode);
         
         updateTooltip();
         com.redkey.refiller.config.ConfigManager.save();
@@ -98,6 +106,29 @@ public class SortButton extends ButtonWidget {
         } else {
             RefillerPackets.sendPlayerSortRequest();
         }
+    }
+    
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        System.out.println("[Refiller] SortButton.mouseScrolled called! amount=" + verticalAmount);
+        if (this.isHovered()) {
+            System.out.println("[Refiller] Button is hovered, handling scroll");
+            handleScroll(verticalAmount);
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+    }
+    
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        System.out.println("[Refiller] SortButton.mouseClicked: button=" + button);
+        // Handle middle-click
+        if (button == 2 && this.isHovered()) {
+            System.out.println("[Refiller] Middle-click detected on SortButton");
+            handleMiddleClick();
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 }
 
