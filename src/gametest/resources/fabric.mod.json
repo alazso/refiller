@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "refiller-gametest",
+  "version": "1.0.0",
+  "name": "Refiller GameTests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "so.alaz.refiller.gametest.QuickStackGameTest",
+      "so.alaz.refiller.gametest.SortGameTest"
+    ]
+  },
+  "depends": {
+    "refiller": "*",
+    "fabric-gametest-api-v1": "*"
+  }
+}

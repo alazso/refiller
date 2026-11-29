@@ -1,34 +1,72 @@
 {
   "key.refiller.quickstack": "QuickStack",
   "key.category.refiller.category": "Refiller",
-  
-  "text.config.refiller.title": "Refiller Configuration",
-  "text.config.refiller.category.general": "General Settings",
-  "text.config.refiller.category.behavior": "Behavior",
-  "text.config.refiller.category.feedback": "Feedback & UX",
-  
-  "text.config.refiller.enabled": "Enable Mod",
-  "text.config.refiller.enabled.tooltip": "Master toggle for Refiller functionality. Disable to turn off all QuickStack features.",
-  
-  "text.config.refiller.range": "Horizontal Range",
-  "text.config.refiller.range.tooltip": "How many blocks horizontally (X/Z axis) to search for containers.\nDefault: 6 blocks",
-  
-  "text.config.refiller.rangeY": "Vertical Range",
-  "text.config.refiller.rangeY.tooltip": "How many blocks vertically (Y axis) to search for containers.\nDefault: 3 blocks",
-  
-  "text.config.refiller.ignoreHotbar": "Ignore Hotbar",
-  "text.config.refiller.ignoreHotbar.tooltip": "If enabled, items in hotbar slots (1-9) will not be moved.\nRecommended: ON - keeps your tools and quick-access items safe.",
-  
-  "text.config.refiller.allowEmptyDeposit": "Allow Empty Deposit",
-  "text.config.refiller.allowEmptyDeposit.tooltip": "If enabled, items can be deposited into empty containers.\nIf disabled, items only go into containers already containing that item type.\nRecommended: OFF - prevents clutter and maintains organization.",
-  
-  "text.config.refiller.playSound": "Play Sound",
-  "text.config.refiller.playSound.tooltip": "Play a chest close sound when items are successfully transferred.",
-  
-  "text.config.refiller.showToast": "Show Message",
-  "text.config.refiller.showToast.tooltip": "Display an action bar message showing how many containers items were moved into.",
-  
-  "text.config.refiller.fallbackOpenContainerOnly": "Fallback: Open Container Only",
-  "text.config.refiller.fallbackOpenContainerOnly.tooltip": "On servers without Refiller installed, limit to currently open container only.\n(This feature is not yet implemented - reserved for future use)"
-}
 
+  "refiller.button.quickstack.tooltip": "QuickStack: put items into nearby containers that already hold them",
+  "refiller.button.sort.mode": "Sort: %s",
+  "refiller.button.sort.help": "Left-click to sort, right-click to change mode",
+
+  "refiller.sort_mode.name": "Name",
+  "refiller.sort_mode.name.short": "N",
+  "refiller.sort_mode.name.description": "Alphabetical by item name",
+  "refiller.sort_mode.category": "Category",
+  "refiller.sort_mode.category.short": "C",
+  "refiller.sort_mode.category.description": "Tools, combat, armor, food, potions, blocks, then everything else",
+
+  "refiller.sort_scope.hovered": "Inventory under the cursor",
+  "refiller.sort_scope.both": "Container and player inventory",
+
+  "refiller.deposit_policy.matching_only": "Matching containers only",
+  "refiller.deposit_policy.matching_or_empty_container": "Matching, then empty containers",
+
+  "refiller.message.server_missing": "Refiller is not installed on this server",
+
+  "refiller.result.quickstack.success": "QuickStack: %1$s items into %2$s containers",
+  "refiller.result.quickstack.nothing_to_do": "QuickStack: nothing to put away nearby",
+  "refiller.result.success": "Done",
+  "refiller.result.nothing_to_do": "Nothing to do",
+  "refiller.result.disabled": "Refiller is turned off on this server",
+  "refiller.result.denied": "Refiller cannot do that right now",
+  "refiller.result.rate_limited": "Refiller: wait a moment before trying again",
+  "refiller.result.stale": "Refiller: that screen has already closed",
+  "refiller.result.unsupported": "Refiller cannot sort this inventory",
+  "refiller.result.malformed": "Refiller: the server rejected the request",
+  "refiller.result.failed": "Refiller: nothing was changed because an inventory refused the items",
+
+  "text.config.refiller.title": "Refiller",
+  "text.config.refiller.category.general": "General",
+  "text.config.refiller.category.quickstack": "QuickStack",
+  "text.config.refiller.category.sorting": "Sorting",
+  "text.config.refiller.category.feedback": "Feedback",
+
+  "text.config.refiller.server.none": "Not connected to a server with Refiller. A server applies its own limits to every request.",
+  "text.config.refiller.server.limits": "This server allows a range of up to %1$s blocks across and %2$s blocks up and down.",
+
+  "text.config.refiller.enabled": "Enable Refiller",
+  "text.config.refiller.enabled.tooltip": "Turns every Refiller button, gesture and key off when disabled.",
+  "text.config.refiller.showButtons": "Show buttons",
+  "text.config.refiller.showButtons.tooltip": "Shows the QuickStack and sort buttons on the inventory, chest and shulker box screens.\nChanges apply the next time a screen opens.",
+
+  "text.config.refiller.range": "Horizontal range",
+  "text.config.refiller.range.tooltip": "How many blocks across QuickStack looks for containers.\nThe server may allow less.\nDefault: 6",
+  "text.config.refiller.rangeY": "Vertical range",
+  "text.config.refiller.rangeY.tooltip": "How many blocks up and down QuickStack looks for containers.\nThe server may allow less.\nDefault: 3",
+  "text.config.refiller.ignoreHotbar": "Keep the hotbar",
+  "text.config.refiller.ignoreHotbar.tooltip": "QuickStack leaves hotbar slots alone when on.\nArmor and the offhand are never moved.",
+  "text.config.refiller.depositPolicy": "Deposit into",
+  "text.config.refiller.depositPolicy.tooltip": "Matching containers only: items go only into containers that already hold the same item.\nMatching, then empty containers: what is left goes into containers that were empty, one kind of item per container.",
+
+  "text.config.refiller.sortMode": "Sort mode",
+  "text.config.refiller.sortMode.tooltip": "Name sorts alphabetically. Category groups tools, combat, armor, food, potions and blocks.\nRight-click a sort button to switch.",
+  "text.config.refiller.sortScope": "Gestures sort",
+  "text.config.refiller.sortScope.tooltip": "Which inventory a double-click or middle-click on an empty slot sorts in a chest or shulker box screen.",
+  "text.config.refiller.enableDoubleClickSort": "Double-click to sort",
+  "text.config.refiller.enableDoubleClickSort.tooltip": "Double-click an empty slot with nothing on the cursor to sort.",
+  "text.config.refiller.enableMiddleClickSort": "Middle-click to sort",
+  "text.config.refiller.enableMiddleClickSort.tooltip": "Middle-click an empty slot with nothing on the cursor to sort.",
+
+  "text.config.refiller.playSound": "Play sounds",
+  "text.config.refiller.playSound.tooltip": "Plays a sound when QuickStack or sorting moves items.",
+  "text.config.refiller.showToast": "Show messages",
+  "text.config.refiller.showToast.tooltip": "Shows the result above the hotbar."
+}

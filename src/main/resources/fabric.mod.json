@@ -1,26 +1,34 @@
 {
   "schemaVersion": 1,
-  "id": "${modid}",
+  "id": "refiller",
   "version": "${version}",
-  "name": "${name}",
-  "description": "Smart QuickStack to nearby containers. Button + keybind. Server-safe.",
-  "authors": ["redkey"],
-  "contact": {},
+  "name": "Refiller",
+  "description": "QuickStack matching items into nearby chests, barrels and shulker boxes, and sort inventories by name or category.",
+  "authors": ["Alazso"],
+  "contact": {
+    "homepage": "https://modrinth.com/mod/refiller",
+    "sources": "https://github.com/alazso/refiller",
+    "issues": "https://github.com/alazso/refiller/issues"
+  },
   "license": "MIT",
   "icon": "assets/refiller/icon.png",
   "environment": "*",
   "entrypoints": {
-    "main": ["sh.redkey.refiller.RefillerMod"],
-    "client": ["sh.redkey.refiller.client.RefillerClient"],
-    "modmenu": ["sh.redkey.refiller.config.ModMenuIntegration"]
+    "main": ["so.alaz.refiller.RefillerMod"],
+    "client": ["so.alaz.refiller.client.RefillerClient"],
+    "modmenu": ["so.alaz.refiller.client.config.ModMenuIntegration"]
   },
   "depends": {
-    "fabricloader": ">=0.16.9",
-    "fabric": "*",
-    "minecraft": "1.21.9"
+    "fabricloader": ">=${fabric_loader_version}",
+    "fabric-api": "*",
+    "minecraft": "${fabric_minecraft_version_range}",
+    "java": ">=25"
+  },
+  "suggests": {
+    "modmenu": "*",
+    "cloth-config": "*"
   },
   "mixins": [
     "refiller.mixins.json"
   ]
 }
-

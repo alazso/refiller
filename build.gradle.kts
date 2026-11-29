@@ -1,115 +1,149 @@
 plugins {
-    id("fabric-loom") version "1.11-SNAPSHOT"
-    id("pl.allegro.tech.build.axion-release") version "1.18.15"
-    id("me.modmuss50.mod-publish-plugin") version "0.8.4"
-    java
+    // Minecraft 26.x is unobfuscated, so the plain loom plugin applies with no remapping step.
+    id("net.fabricmc.fabric-loom") version "1.19.6"
+    id("me.modmuss50.mod-publish-plugin") version "2.2.1"
 }
 
-scmVersion {
-    tag {
-        prefix.set("v")
-    }
-    useHighestVersion.set(true)
-}
+val mcVersion = property("minecraft_version").toString()
+fun dep(key: String): String = property("${key}_$mcVersion") as String
 
-group = property("maven_group")!!
-version = scmVersion.version
+// 26.x breaks ABI between drops, so the jar declares only its own drop. The trailing hyphen also
+// excludes the next drop's prereleases.
+val nextMc = mcVersion.split(".").let { "${it[0]}.${it[1].toInt() + 1}" }
+val fabricMcRange = ">=$mcVersion <$nextMc-"
+
+val modId = property("mod_id").toString()
+val modName = property("mod_name").toString()
+val modVersion = property("version").toString()
+version = "$modVersion+$mcVersion"
+group = property("mod_group")!!
+base { archivesName = modId }
 
 java {
-    toolchain.languageVersion.set(JavaLanguageVersion.of(property("java_version").toString()))
-    withSourcesJar()
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
 }
 
 repositories {
     mavenCentral()
     maven("https://maven.fabricmc.net/")
-    maven("https://maven.shedaniel.me/") // cloth-config
-    maven("https://maven.terraformersmc.com/") // modmenu
+    maven("https://maven.shedaniel.me/")
+    maven("https://maven.terraformersmc.com/releases/")
+    maven("https://maven.nucleoid.xyz/") {
+        content { includeGroup("eu.pb4") }
+    }
 }
 
 dependencies {
-    val minecraftVersion = property("minecraft_version") as String
-    val yarnMappings = property("yarn_mappings") as String
-    val loaderVersion = property("loader_version") as String
-    val fabricApiVersion = property("fabric_api_version") as String
+    minecraft("com.mojang:minecraft:$mcVersion")
+    implementation("net.fabricmc:fabric-loader:${dep("fabric_loader")}")
+    implementation("net.fabricmc.fabric-api:fabric-api:${dep("fabric_api")}")
+    compileOnly("com.terraformersmc:modmenu:${dep("modmenu")}")
+    compileOnly("me.shedaniel.cloth:cloth-config-fabric:${dep("cloth")}")
+    localRuntime("com.terraformersmc:modmenu:${dep("modmenu")}")
+    localRuntime("me.shedaniel.cloth:cloth-config-fabric:${dep("cloth")}")
+    // Claim mods ship Common Protection API inside their own jars; Refiller only calls it when present.
+    compileOnly("eu.pb4:common-protection-api:${property("common_protection_api_version")}")
+    localRuntime("eu.pb4:common-protection-api:${property("common_protection_api_version")}")
 
-    minecraft("com.mojang:minecraft:$minecraftVersion")
-    mappings("net.fabricmc:yarn:$yarnMappings:v2")
-    modImplementation("net.fabricmc:fabric-loader:$loaderVersion")
-    modImplementation("net.fabricmc.fabric-api:fabric-api:$fabricApiVersion")
-
-    // Optional UI config (compileOnly so Refiller runs fine without them)
-    modCompileOnly("me.shedaniel.cloth:cloth-config-fabric:15.0.130")
-    modCompileOnly("com.terraformersmc:modmenu:11.0.0")
+    testImplementation("net.fabricmc:fabric-loader-junit:${dep("fabric_loader")}")
+    testImplementation("org.junit.jupiter:junit-jupiter:${property("junit_version")}")
+    testImplementation("org.assertj:assertj-core:${property("assertj_version")}")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
+// Fabric Loader's JUnit launcher writes mods/ and logs/ into the working directory.
+val junitRunDir = layout.buildDirectory.dir("junit")
+tasks.test {
+    useJUnitPlatform()
+    workingDir = junitRunDir.get().asFile
+    doFirst { junitRunDir.get().asFile.mkdirs() }
+}
+
+// Adds the gametest source set and the gameTest run, and makes check depend on that run.
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "$modId-gametest"
+        enableClientGameTests = false
+    }
+}
+
+dependencies {
+    "gametestCompileOnly"("eu.pb4:common-protection-api:${property("common_protection_api_version")}")
+}
+
+loom {
+    runs {
+        named("gameTest") {
+            systemProperties.put("fabric-api.gametest.report-file",
+                layout.buildDirectory.file("reports/gametest/TEST-gametest.xml").map { it.asFile.absolutePath })
+            providers.gradleProperty("gameTestFilter").orNull?.let {
+                systemProperties.put("fabric-api.gametest.filter", it)
+            }
+        }
+    }
+}
+
+// Loom clears only the client test run directory. The server run would keep its config and world.
+val cleanGameTestRun = tasks.register<Delete>("cleanGameTestRun") {
+    delete(layout.buildDirectory.dir("run/gameTest"))
+}
+tasks.named("runGameTest") {
+    dependsOn(cleanGameTestRun)
+}
+
+val resourceProps = mapOf(
+    "version" to project.version.toString(),
+    "fabric_loader_version" to property("fabric_loader_min").toString(),
+    "fabric_minecraft_version_range" to fabricMcRange,
+)
 tasks.processResources {
+    inputs.properties(resourceProps)
     filesMatching("fabric.mod.json") {
-        expand(
-            "version" to project.version,
-            "modid" to project.property("mod_id")!!,
-            "name" to project.property("mod_name")!!
-        )
+        expand(resourceProps)
     }
 }
 
-// Publishing configuration
+tasks.jar {
+    from("LICENSE") {
+        rename { "LICENSE_$modId" }
+    }
+}
+
 publishMods {
-    file.set(tasks.remapJar.get().archiveFile)
-    changelog.set(providers.environmentVariable("CHANGELOG").orElse("See the full changelog at https://github.com/${property("github_repo")}/releases"))
-    type.set(me.modmuss50.mpp.ReleaseType.STABLE)
+    // Loom does not remap on 26.x, so the jar task output is the final artifact.
+    file = tasks.named<org.gradle.api.tasks.bundling.AbstractArchiveTask>("jar").flatMap { it.archiveFile }
+    type = me.modmuss50.mpp.ReleaseType.STABLE
     modLoaders.add("fabric")
-    displayName.set("${property("mod_name")} ${project.version}")
+    displayName = "$modName $modVersion (Fabric $mcVersion)"
+    version = project.version.toString()
+    changelog = providers.environmentVariable("RELEASE_CHANGELOG")
+        .filter { it.isNotBlank() }
+        .orElse("See https://github.com/${property("github_repo")}/blob/main/CHANGELOG.md")
+    dryRun = providers.environmentVariable("MODRINTH_TOKEN").getOrNull() == null
 
-    // CurseForge
-    curseforge {
-        accessToken.set(providers.environmentVariable("CURSEFORGE_API_KEY"))
-        projectId.set(property("curseforge_id").toString())
-        minecraftVersions.add(property("minecraft_version").toString())
-        
-        requires {
-            slug.set("fabric-api")
-        }
-        optional {
-            slug.set("modmenu")
-        }
-        optional {
-            slug.set("cloth-config")
-        }
-    }
-
-    // Modrinth
     modrinth {
-        accessToken.set(providers.environmentVariable("MODRINTH_TOKEN"))
-        projectId.set(property("modrinth_id").toString())
-        minecraftVersions.add(property("minecraft_version").toString())
-        
-        requires {
-            slug.set("fabric-api")
-        }
-        optional {
-            slug.set("modmenu")
-        }
-        optional {
-            slug.set("cloth-config")
-        }
+        accessToken = providers.environmentVariable("MODRINTH_TOKEN")
+        projectId = property("modrinth_id").toString()
+        minecraftVersions.add(mcVersion)
+        requires("fabric-api")
+        optional("cloth-config")
+        optional("modmenu")
     }
-
-    // GitHub Releases
-    github {
-        accessToken.set(providers.environmentVariable("GITHUB_TOKEN"))
-        repository.set(property("github_repo").toString())
-        commitish.set("main")
-        
-        // Tag is created by Axion, so we reference it
-        tagName.set("v${project.version}")
+    curseforge {
+        accessToken = providers.environmentVariable("CURSEFORGE_API_KEY")
+        projectId = property("curseforge_id").toString()
+        minecraftVersions.add(mcVersion)
+        client = true
+        server = true
+        requires { slug = "fabric-api" }
+        optional { slug = "cloth-config" }
+        optional { slug = "modmenu" }
     }
-
-    // Optional: Discord webhook for announcements
-    // Only enabled if DISCORD_WEBHOOK environment variable is set
-    discord {
-        webhookUrl.set(providers.environmentVariable("DISCORD_WEBHOOK"))
-        username.set("Refiller Updates")
+    providers.environmentVariable("DISCORD_WEBHOOK").orNull?.takeIf { it.isNotBlank() }?.let { hook ->
+        discord {
+            webhookUrl = hook
+            username = "$modName Updates"
+        }
     }
 }
-

@@ -1,116 +1,141 @@
+<div align="center">
+
 # Refiller
 
-[![Build](https://img.shields.io/github/actions/workflow/status/redlynxlabs/refiller/build.yml?branch=main&logo=github&style=for-the-badge&label=Build)](https://github.com/redlynxlabs/refiller/actions/workflows/build.yml)
-[![Latest Release](https://img.shields.io/github/v/release/redlynxlabs/refiller?logo=github&style=for-the-badge&label=Latest)](https://github.com/redlynxlabs/refiller/releases/latest)
-![GitHub License](https://img.shields.io/github/license/redlynxlabs/refiller?logo=github&style=for-the-badge)
+[![Build](https://img.shields.io/github/actions/workflow/status/alazso/refiller/ci.yml?branch=main&logo=github&style=for-the-badge&label=Build)](https://github.com/alazso/refiller/actions/workflows/ci.yml)
+[![Modrinth](https://img.shields.io/modrinth/dt/refiller?logo=modrinth&style=for-the-badge&label=Modrinth)](https://modrinth.com/mod/refiller)
+[![CurseForge](https://img.shields.io/badge/CurseForge-Refiller-F16436?logo=curseforge&style=for-the-badge)](https://www.curseforge.com/minecraft/mc-mods/refiller)
+![Minecraft](https://img.shields.io/badge/Fabric-26.3-DBD0B4?style=for-the-badge)
+[![License](https://img.shields.io/github/license/alazso/refiller?style=for-the-badge)](LICENSE)
 
-[![modrinth](https://img.shields.io/badge/-modrinth-gray?style=for-the-badge&labelColor=green&labelWidth=15&logo=appveyor&logoColor=white)](https://modrinth.com/mod/refiller)
-[![curseforge](https://img.shields.io/badge/-CurseForge-gray?style=for-the-badge&logo=curseforge&labelColor=white)](https://www.curseforge.com/minecraft/mc-mods/refiller)
-[![discord](https://img.shields.io/discord/1402745018682179624?label=hologram&logo=discord&logoColor=white&style=for-the-badge)](https://discord.gg/hologram)
+[![Source](https://img.shields.io/badge/Source-GitHub-181717?logo=github&style=for-the-badge)](https://github.com/alazso/refiller)
+[![Discord](https://img.shields.io/badge/Support-Discord-5865F2?logo=discord&logoColor=white&style=for-the-badge)](https://discord.gg/m3AKQfrMS5)
 
-Smart QuickStack and inventory sorting mod for Fabric 1.21.9. Transfer matching items to nearby containers and sort inventories with multiple modes.
+</div>
 
-## Features
+Refiller is a Fabric mod for the return-to-base loop. Press **K** and every item you carry that
+already has a home in a nearby chest, barrel or shulker box goes into it. Sort your inventory or an
+open container **by name or by category** with a button, a double-click or a middle-click. The
+server decides what moves, checks that you could open each container, and never loses, duplicates
+or merges different items.
 
-### QuickStack
-- **Keybind (K)**: Press K to quick-stack items into nearby containers
-- **GUI Button**: "↓" button in player inventory screen
-- **Smart Transfer**: Automatically finds and fills matching containers
-- **Server-safe**: Works on servers with or without the mod installed
+## At a glance
 
-### Inventory Sorting
-- **Multiple Sort Modes**: Name (alphabetical) and Category (grouped)
-- **Sort Buttons**: Dedicated buttons in inventory and container screens
-- **Right-Click**: Change sort mode on the fly
-- **Double-Click**: Double-click empty slots to sort
-- **Middle-Click**: Middle-click empty slots to sort
-- **Smart Compacting**: Automatically stacks similar items before sorting
-- **Hotbar Protection**: Sorting ignores hotbar slots (9-36 only)
+| | |
+| --- | --- |
+| 📦 **QuickStack** | Puts items into nearby containers that already hold the same item. |
+| 🔤 **Sorting** | Sorts the player inventory or an open chest or shulker box by name or category. |
+| 🛡️ **Safe moves** | Every change is planned on copies, checked to keep every item, and rolled back if a container refuses it. |
+| 🔒 **Respects access** | Locked, blocked, spawn-protected and claimed containers are left alone. |
+| ⚙️ **Two configs** | Players set their preferences; the server sets the limits. |
 
-### Configuration
-- **In-Game Config**: Via Mod Menu + Cloth Config
-- **Flexible Settings**: Range, behavior, sounds, sort modes, and more
-- **File-Based**: `config/refiller.json`
+## Every feature
+
+**QuickStack**
+
+- Press `K` (rebind it under Controls, Refiller) or click the arrow button in the player inventory.
+- Items go into chests (including trapped and copper chests), barrels and shulker boxes within the
+  range you set, up to the range the server allows.
+- An item only goes where the same item with the same name, enchantments and other components
+  already is. Partial stacks are topped up first, then empty slots in that container.
+- With `depositPolicy` set to `MATCHING_OR_EMPTY_CONTAINER`, what is left goes into containers that
+  were completely empty, one kind of item per container.
+- The hotbar is kept unless you turn off `ignoreHotbar`. Armor and the offhand are never moved.
+- A double chest counts as one container, and both halves must be open to you.
+- The action bar shows how many items moved into how many containers.
+
+**Sorting**
+
+- The sort button in the player inventory sorts the main inventory (never the hotbar, armor or
+  offhand). The small button in the title bar of a chest or shulker box sorts that container.
+- Right-click a sort button to switch between `NAME` and `CATEGORY`.
+- Double-click or middle-click an empty slot with nothing on the cursor to sort. `sortScope`
+  chooses whether that sorts the inventory under the cursor or both inventories.
+- Category order: tools, combat, armor, food, potions, blocks, then everything else. Modpacks change
+  it with the item tags `refiller:sort_category/tools`, `combat`, `armor`, `food`, `potions` and
+  `blocks`.
+- Partial stacks are merged first. Sorting an already sorted inventory changes nothing.
+- Supported screens are the player inventory, the vanilla chest screen (chests, double chests,
+  barrels, ender chests, chest minecarts and chest boats) and the shulker box screen. Furnaces,
+  crafting tables, villagers, the creative inventory and modded screens are left alone.
+
+**Safety**
+
+- The server validates every request: the open screen, an empty cursor, the slots each item may go
+  in, and how much each slot holds.
+- Nearby containers are found only in chunks that are already loaded, so QuickStack never loads a
+  chunk.
+- A container is skipped when it is locked, has loot that has not been rolled yet, is blocked from
+  opening (a block on top of a chest, an obstructed shulker box), is inside spawn protection, or a
+  claim mod built on Common Protection API denies you.
+- Each player has a short cooldown between requests, and the server caps how many containers one
+  QuickStack touches.
 
 ## Configuration
 
-Default config location: `./config/refiller.json`
+`config/refiller.json` holds each player's preferences. Edit it in game through Mod Menu with Cloth
+Config installed, or by hand while the game is closed.
 
 ```json
+// config/refiller.json
 {
+  "schemaVersion": 2,
   "enabled": true,
   "range": 6,
   "rangeY": 3,
   "ignoreHotbar": true,
-  "allowEmptyDeposit": false,
+  "depositPolicy": "MATCHING_ONLY",
   "playSound": true,
   "showToast": true,
   "sortMode": "NAME",
-  "requireModifierToScroll": false,
+  "sortScope": "HOVERED",
   "enableDoubleClickSort": true,
-  "sortHighlightedItem": true,
-  "fallbackOpenContainerOnly": true
+  "enableMiddleClickSort": true,
+  "showButtons": true
 }
 ```
 
-### Config Options
+`config/refiller-server.json` holds the limits a server, or your singleplayer world, applies to
+every request. It is read when the server starts.
 
-#### QuickStack Settings
-- `enabled` - Enable/disable the mod
-- `range` - Horizontal search radius (X/Z) for container detection
-- `rangeY` - Vertical search radius (Y) for container detection
-- `ignoreHotbar` - Don't move items from hotbar slots (0-8)
-- `allowEmptyDeposit` - Allow depositing into empty chests (false = only into chests already containing that item)
-- `playSound` - Play chest close sound on successful transfer
-- `showToast` - Show action bar message with transfer count
-- `fallbackOpenContainerOnly` - On servers without the mod, limit to currently open container
-
-#### Sorting Settings
-- `sortMode` - Current sort mode: `NAME` (alphabetical) or `CATEGORY` (grouped)
-- `requireModifierToScroll` - Require holding CTRL to change sort modes with scroll wheel (future feature)
-- `enableDoubleClickSort` - Allow double-clicking empty slots to sort
-- `sortHighlightedItem` - When true, only sort the inventory under cursor; when false, sort both player and container
-
-## Optional Dependencies
-
-- **Mod Menu** - Adds config button to mod list
-- **Cloth Config** - Provides in-game config GUI
-
-These are `compileOnly` dependencies, so the mod runs fine without them.
-
-## Building
-
-```bash
-./gradlew build
+```json
+// config/refiller-server.json
+{
+  "schemaVersion": 1,
+  "enabled": true,
+  "maxHorizontalRange": 16,
+  "maxVerticalRange": 8,
+  "maxContainersPerOperation": 64,
+  "requestCooldownTicks": 10,
+  "maxOperationsPerTick": 8,
+  "allowEmptyContainerDeposit": true
+}
 ```
 
-Output: `build/libs/refiller-<version>.jar`
+Values outside their range are clamped and logged. A `refiller.json` from Refiller 0.6 or earlier is
+copied to `refiller.json.v1.bak` and migrated: `allowEmptyDeposit` becomes `depositPolicy` and
+`sortHighlightedItem` becomes `sortScope`. A file that is not valid JSON is copied to
+`refiller.json.invalid` and the defaults are used until you fix or delete it.
 
-## Installation
+## Requirements
 
-1. Install [Fabric Loader](https://fabricmc.net/use/)
-2. Install [Fabric API](https://modrinth.com/mod/fabric-api)
-3. Download the latest release from [GitHub Releases](https://github.com/redlynxlabs/refiller/releases)
-4. Place `refiller-<version>.jar` in your `mods/` folder
+| | |
+| --- | --- |
+| Loader | Fabric Loader 0.19.5 or newer, with Fabric API |
+| Minecraft | 26.3 |
+| Java | 25 |
 
-## License
+Install Refiller on the client and on the server. On a server without Refiller the buttons are
+greyed out and QuickStack and sorting do nothing. Mod Menu and Cloth Config are optional and add the
+in-game settings screen.
 
-MIT License - see LICENSE file
+## Found a bug? Have an idea?
 
-## Roadmap
+Open an issue on [GitHub](https://github.com/alazso/refiller/issues) or ask on
+[Discord](https://discord.gg/m3AKQfrMS5).
 
-### Completed ✅
-- [x] QuickStack keybind and GUI buttons
-- [x] Inventory sorting with multiple modes
-- [x] Container screen sort buttons
-- [x] Double-click and middle-click sorting
-- [x] Smart item compacting before sort
-- [x] Configurable sort modes (Name, Category)
+<div align="center">
 
-### Planned 🚧
-- [ ] Additional sort modes (Mod ID, Item ID)
-- [ ] Whitelist/blacklist item tags
-- [ ] Fabric Transfer API wrapper (for modded inventory support)
-- [ ] Custom button textures/icons
-- [ ] Scroll wheel to change sort modes (with modifier key)
+Released under the [MIT License](LICENSE).
 
+</div>

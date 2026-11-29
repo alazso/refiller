@@ -9,8 +9,8 @@ body:
         Have a question about using Refiller? Ask away!
         
         Before submitting, please check:
-        - [README documentation](https://github.com/redlynxlabs/refiller/blob/main/README.md)
-        - [Existing issues](https://github.com/redlynxlabs/refiller/issues)
+        - [README documentation](https://github.com/alazso/refiller/blob/main/README.md)
+        - [Existing issues](https://github.com/alazso/refiller/issues)
 
   - type: textarea
     id: question
