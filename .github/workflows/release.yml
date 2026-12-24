@@ -36,11 +36,12 @@ jobs:
         run: |
           set -euo pipefail
           GRADLE_VERSION="$(sed -n 's/^version=//p' gradle.properties | tr -d '[:space:]')"
-          MC_VERSION="$(sed -n 's/^minecraft_version=//p' gradle.properties | tr -d '[:space:]')"
-          if [ -z "$GRADLE_VERSION" ] || [ -z "$MC_VERSION" ]; then
-            echo "Could not read version or minecraft_version from gradle.properties" >&2
+          if [ -z "$GRADLE_VERSION" ]; then
+            echo "Could not read version from gradle.properties" >&2
             exit 1
           fi
+          # One jar per Stonecutter node in settings.gradle.kts.
+          NODES="$(grep -c '^ *version("[^"]*-fabric"' settings.gradle.kts)"
           case "$GRADLE_VERSION" in
             *-*) echo "gradle.properties version $GRADLE_VERSION is a prerelease; release only stable versions" >&2; exit 1 ;;
           esac
@@ -55,7 +56,7 @@ jobs:
             TAG="v${GRADLE_VERSION}"
           fi
           echo "version=${GRADLE_VERSION}" >> "$GITHUB_OUTPUT"
-          echo "jar=refiller-${GRADLE_VERSION}+${MC_VERSION}.jar" >> "$GITHUB_OUTPUT"
+          echo "jars=${NODES}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
 
       - name: Skip if release already fully published
@@ -69,8 +70,13 @@ jobs:
             exit 0
           fi
           TAG="${{ steps.version.outputs.tag }}"
-          # The GitHub Release is created after Modrinth and CurseForge succeed, so a release with the jar attached is complete.
-          if gh release view "$TAG" --json assets -q '.assets[].name' 2>/dev/null | grep -qx "${{ steps.version.outputs.jar }}"; then
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          ASSET_COUNT="$(gh release view "$TAG" --json assets -q '.assets | length')"
+          # The GitHub Release is created after Modrinth and CurseForge succeed, so one asset per jar means it is complete.
+          if [ "$ASSET_COUNT" -ge "${{ steps.version.outputs.jars }}" ]; then
             echo "Release $TAG already published; skipping."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
@@ -120,23 +126,22 @@ jobs:
         if: steps.published.outputs.skip != 'true'
         uses: gradle/actions/setup-gradle@v6.2.0
 
-      - name: Build, unit tests and GameTests
+      - name: Build and test every Minecraft version
         if: steps.published.outputs.skip != 'true'
-        run: chmod +x gradlew && ./gradlew build --no-configuration-cache --stacktrace
+        run: chmod +x gradlew && ./gradlew chiseledBuild --continue --no-configuration-cache --stacktrace
 
-      - name: Stage the release jar
+      - name: Stage the release jars
         if: steps.published.outputs.skip != 'true'
         run: |
           set -euo pipefail
-          JAR="build/libs/${{ steps.version.outputs.jar }}"
-          if [ ! -f "$JAR" ]; then
-            echo "Expected $JAR; build/libs holds:" >&2
-            ls -l build/libs >&2
+          mkdir -p release-artifacts
+          find versions -path '*/build/libs/refiller-${{ steps.version.outputs.version }}+*.jar' -exec cp {} release-artifacts/ \;
+          ls -lh release-artifacts
+          JARS="$(find release-artifacts -name '*.jar' | wc -l)"
+          if [ "$JARS" -ne "${{ steps.version.outputs.jars }}" ]; then
+            echo "Expected ${{ steps.version.outputs.jars }} jars, found $JARS" >&2
             exit 1
           fi
-          mkdir -p release-artifacts
-          cp "$JAR" release-artifacts/
-          ls -lh release-artifacts
 
       - name: Extract changelog notes
         if: steps.published.outputs.skip != 'true'
@@ -168,7 +173,7 @@ jobs:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
-        run: ./gradlew publishMods --no-configuration-cache --stacktrace
+        run: ./gradlew chiseledPublish --no-configuration-cache --stacktrace
 
       - name: Publish GitHub Release
         if: steps.published.outputs.skip != 'true' && (github.event_name == 'push' || inputs.dry_run != true)

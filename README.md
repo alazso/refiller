@@ -5,7 +5,7 @@
 [![Build](https://img.shields.io/github/actions/workflow/status/alazso/refiller/ci.yml?branch=main&logo=github&style=for-the-badge&label=Build)](https://github.com/alazso/refiller/actions/workflows/ci.yml)
 [![Modrinth](https://img.shields.io/modrinth/dt/refiller?logo=modrinth&style=for-the-badge&label=Modrinth)](https://modrinth.com/mod/refiller)
 [![CurseForge](https://img.shields.io/badge/CurseForge-Refiller-F16436?logo=curseforge&style=for-the-badge)](https://www.curseforge.com/minecraft/mc-mods/refiller)
-![Minecraft](https://img.shields.io/badge/Fabric-26.3-DBD0B4?style=for-the-badge)
+![Minecraft](https://img.shields.io/badge/Fabric-26.3%20%7C%2026.4.1-DBD0B4?style=for-the-badge)
 [![License](https://img.shields.io/github/license/alazso/refiller?style=for-the-badge)](LICENSE)
 
 [![Source](https://img.shields.io/badge/Source-GitHub-181717?logo=github&style=for-the-badge)](https://github.com/alazso/refiller)
@@ -122,7 +122,7 @@ copied to `refiller.json.v1.bak` and migrated: `allowEmptyDeposit` becomes `depo
 | | |
 | --- | --- |
 | Loader | Fabric Loader 0.19.5 or newer, with Fabric API |
-| Minecraft | 26.3 |
+| Minecraft | 26.3 or 26.4.1, each with its own jar |
 | Java | 25 |
 
 Install Refiller on the client and on the server. On a server without Refiller the buttons are

@@ -58,8 +58,8 @@ public final class ScreenIntegration {
                 SortButton sort = new SortButton(0, 0, 16, SortTarget.PLAYER);
                 widgets.add(quickStack);
                 widgets.add(sort);
-                ScreenEvents.beforeExtract(screen).register((s, graphics, mouseX, mouseY, delta) -> {
-                    AbstractContainerScreenAccessor a = (AbstractContainerScreenAccessor) s;
+                beforeEachFrame(screen, () -> {
+                    AbstractContainerScreenAccessor a = (AbstractContainerScreenAccessor) screen;
                     int x = a.refiller$getLeftPos() + a.refiller$getImageWidth() - 38;
                     int y = a.refiller$getTopPos() + 5;
                     quickStack.setX(x);
@@ -71,14 +71,39 @@ public final class ScreenIntegration {
             } else {
                 SortButton sort = new SortButton(0, 0, 9, SortTarget.CONTAINER);
                 widgets.add(sort);
-                ScreenEvents.beforeExtract(screen).register((s, graphics, mouseX, mouseY, delta) -> {
-                    AbstractContainerScreenAccessor a = (AbstractContainerScreenAccessor) s;
+                beforeEachFrame(screen, () -> {
+                    AbstractContainerScreenAccessor a = (AbstractContainerScreenAccessor) screen;
                     sort.setX(a.refiller$getLeftPos() + a.refiller$getImageWidth() - 14);
                     sort.setY(a.refiller$getTopPos() + 5);
                     updateAvailability(sort);
                 });
             }
         });
+    }
+
+    private static void beforeEachFrame(Screen screen, Runnable action) {
+        //? if >=26.4 {
+        /*ScreenEvents.beforeExtract(screen).register((s, graphics) -> action.run());
+        *///?} else {
+        ScreenEvents.beforeExtract(screen).register((s, graphics, mouseX, mouseY, delta) -> action.run());
+        //?}
+    }
+
+    private static Slot slotAt(AbstractContainerScreen<?> screen, double mouseX, double mouseY) {
+        //? if >=26.4 {
+        /*var widget = ((AbstractContainerScreenAccessor) screen).refiller$getHoveredSlotWidget();
+        return widget == null ? null : widget.slot();
+        *///?} else {
+        return ((AbstractContainerScreenAccessor) screen).refiller$getSlotAt(mouseX, mouseY);
+        //?}
+    }
+
+    private static boolean isVisible(AbstractWidget widget) {
+        //? if >=26.4 {
+        /*return widget.isVisible();
+        *///?} else {
+        return widget.visible;
+        //?}
     }
 
     private static boolean isSupported(Screen screen) {
@@ -111,7 +136,7 @@ public final class ScreenIntegration {
         }
         int button = event.button();
         for (AbstractWidget widget : Screens.getWidgets(screen)) {
-            if (widget instanceof SortButton sort && sort.visible && sort.isMouseOver(event.x(), event.y())) {
+            if (widget instanceof SortButton sort && isVisible(sort) && sort.isMouseOver(event.x(), event.y())) {
                 if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
                     cfg.sortMode = cfg.sortMode.next();
                     ClientConfigManager.save();
@@ -131,7 +156,7 @@ public final class ScreenIntegration {
             lastClickedSlot = null;
             return true;
         }
-        Slot slot = ((AbstractContainerScreenAccessor) screen).refiller$getSlotAt(event.x(), event.y());
+        Slot slot = slotAt(screen, event.x(), event.y());
         if (slot == null || slot.hasItem() || !slot.isActive()) {
             if (button == InputConstants.MOUSE_BUTTON_LEFT) {
                 lastClickedSlot = null;

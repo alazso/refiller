@@ -17,6 +17,11 @@ public interface AbstractContainerScreenAccessor {
     @Accessor("imageWidth")
     int refiller$getImageWidth();
 
+    //? if >=26.4 {
+    /*@Invoker("getHoveredSlot")
+    net.minecraft.client.gui.components.inventory.SlotWidget refiller$getHoveredSlotWidget();
+    *///?} else {
     @Invoker("getHoveredSlot")
     Slot refiller$getSlotAt(double mouseX, double mouseY);
+    //?}
 }

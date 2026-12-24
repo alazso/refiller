@@ -1,13 +1,12 @@
 plugins {
-    // Minecraft 26.x is unobfuscated, so the plain loom plugin applies with no remapping step.
-    id("net.fabricmc.fabric-loom") version "1.19.6"
-    id("me.modmuss50.mod-publish-plugin") version "2.2.1"
+    id("net.fabricmc.fabric-loom")
+    id("me.modmuss50.mod-publish-plugin")
 }
 
-val mcVersion = property("minecraft_version").toString()
+val mcVersion = project.name.substringBeforeLast("-")
 fun dep(key: String): String = property("${key}_$mcVersion") as String
 
-// 26.x breaks ABI between drops, so the jar declares only its own drop. The trailing hyphen also
+// 26.x breaks ABI between drops, so a jar declares only its own drop. The trailing hyphen also
 // excludes the next drop's prereleases.
 val nextMc = mcVersion.split(".").let { "${it[0]}.${it[1].toInt() + 1}" }
 val fabricMcRange = ">=$mcVersion <$nextMc-"
@@ -105,7 +104,7 @@ tasks.processResources {
 }
 
 tasks.jar {
-    from("LICENSE") {
+    from(rootProject.file("LICENSE")) {
         rename { "LICENSE_$modId" }
     }
 }

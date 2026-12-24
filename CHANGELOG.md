@@ -8,7 +8,8 @@ All notable changes to Refiller are listed here. The format follows
 
 ### Added
 
-- Minecraft 26.3 support. Refiller now needs Java 25 and Fabric Loader 0.19.5 or newer.
+- Minecraft 26.3 and 26.4.1 support, with one jar for each. Download the jar whose name ends in your
+  Minecraft version. Refiller now needs Java 25 and Fabric Loader 0.19.5 or newer.
 - `config/refiller-server.json` sets the limits a server applies to every request: the largest
   range, how many containers one QuickStack touches, the cooldown between requests, and whether
   empty containers may be filled. It is created on first start and read when the server starts.

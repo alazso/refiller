@@ -33,3 +33,4 @@ Thumbs.db
 test-discord-webhook.sh
 .claude/
 .plane.env
+logs/
