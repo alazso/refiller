@@ -6,6 +6,8 @@ All notable changes to Refiller are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-24
+
 ### Added
 
 - Minecraft 26.3 and 26.4.1 support, with one jar for each. Download the jar whose name ends in your
@@ -117,7 +119,8 @@ All notable changes to Refiller are listed here. The format follows
 
 - QuickStack to nearby containers with the `K` key and a button in the player inventory.
 
-[Unreleased]: https://github.com/alazso/refiller/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/alazso/refiller/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/alazso/refiller/releases/tag/v0.7.0
 [0.6.1]: https://github.com/alazso/refiller/releases/tag/v0.6.1
 [0.6.0]: https://github.com/alazso/refiller/releases/tag/v0.6.0
 [0.5.0]: https://github.com/alazso/refiller/releases/tag/v0.5.0
