@@ -1,62 +1,20 @@
-## Description
+## Summary
 
-<!-- Briefly describe the changes in this PR -->
+<!-- What does this PR change, in one to three bullet points? -->
 
-## Type of Change
+-
 
-<!-- Check all that apply -->
+## Related issues
 
-- [ ] Bug fix (non-breaking change which fixes an issue)
-- [ ] New feature (non-breaking change which adds functionality)
-- [ ] Breaking change (fix or feature that would cause existing functionality to not work as expected)
-- [ ] Documentation update
-- [ ] Code refactoring
-- [ ] Performance improvement
-- [ ] Build/CI configuration
+<!-- "Fixes #123" or "Closes #456" -->
 
-## Related Issues
+## Test plan
 
-<!-- Link related issues here using #issue_number -->
-
-Fixes #
-Closes #
-Related to #
-
-## Testing
-
-<!-- Describe the testing you've done -->
-
-### Test Environment
-- Minecraft version: 
-- Fabric Loader version: 
-- Fabric API version: 
-- Refiller version: 
-
-### Test Scenarios
-<!-- Describe what you tested -->
-
-- [ ] Tested in singleplayer
-- [ ] Tested in multiplayer
-- [ ] Tested with other mods installed
-- [ ] Tested QuickStack functionality
-- [ ] Tested sorting modes
-- [ ] Tested configuration changes
-
-## Screenshots/Videos
-
-<!-- If applicable, add screenshots or videos demonstrating the changes -->
+- [ ] `./gradlew chiseledBuild` passes (unit tests and GameTests on every Minecraft version)
+- [ ] Checked in game on the Minecraft versions this touches
+- [ ] Checked on a dedicated server when the change touches QuickStack, sorting or networking
 
 ## Checklist
 
-- [ ] My code follows the project's code style
-- [ ] I have tested my changes thoroughly
-- [ ] I have updated the documentation (if applicable)
-- [ ] My commits follow [Conventional Commits](https://www.conventionalcommits.org/)
-- [ ] I have added/updated tests (if applicable)
-- [ ] All new and existing tests pass
-- [ ] I have checked for conflicts with the base branch
-
-## Additional Notes
-
-<!-- Any additional information, concerns, or questions -->
-
+- [ ] `CHANGELOG.md` has an entry under `## [Unreleased]` for every change a player or server owner sees
+- [ ] `README.md` and the config comments match the new behaviour

@@ -1,8 +1,18 @@
 version: 2
 
+registries:
+  fabric:
+    type: maven-repository
+    url: https://maven.fabricmc.net
+  kikugie:
+    type: maven-repository
+    url: https://maven.kikugie.dev/releases
+
 updates:
+  # Per-version dependencies live in gradle.properties and move with each Minecraft drop by hand.
   - package-ecosystem: gradle
     directory: /
+    registries: "*"
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
@@ -10,6 +20,7 @@ updates:
       gradle-plugins:
         patterns:
           - "net.fabricmc.fabric-loom*"
+          - "dev.kikugie.stonecutter*"
           - "me.modmuss50.mod-publish-plugin*"
           - "org.gradle.toolchains.foojay-resolver-convention*"
 

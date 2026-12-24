@@ -20,6 +20,7 @@ bin/
 
 # Fabric
 run/
+run-*/
 /config/
 
 # OS
@@ -34,3 +35,4 @@ test-discord-webhook.sh
 .claude/
 .plane.env
 logs/
+*.env

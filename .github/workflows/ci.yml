@@ -5,6 +5,7 @@ on:
     branches: [ main, dev ]
   pull_request:
     branches: [ main, dev ]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,12 +16,17 @@ concurrency:
 
 jobs:
   build:
-    name: Build and test every Minecraft version (Java 25)
+    name: Build & Test every Minecraft version (Java 25)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check text rules
+        run: bash .github/scripts/text-checks.sh
 
       - name: Set up JDK 25
         uses: actions/setup-java@v6
@@ -29,21 +35,10 @@ jobs:
           java-version: "25"
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6.2.0
+        uses: gradle/actions/setup-gradle@v6
 
-      - name: Build every Minecraft version
-        run: chmod +x gradlew && ./gradlew chiseledBuild --continue --stacktrace
-
-      - name: Upload test results
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: test-results-${{ github.sha }}
-          path: |
-            versions/*/build/reports/tests/
-            versions/*/build/reports/gametest/*.xml
-            versions/*/build/run/gameTest/logs/latest.log
-          if-no-files-found: ignore
+      - name: Build, unit tests and GameTests
+        run: ./gradlew chiseledBuild --continue --stacktrace
 
       - name: Upload jars (snapshot)
         uses: actions/upload-artifact@v7
@@ -51,3 +46,14 @@ jobs:
           name: refiller-snapshot-${{ github.sha }}
           path: versions/*/build/libs/refiller-*.jar
           if-no-files-found: error
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports-${{ github.sha }}
+          path: |
+            versions/*/build/reports/tests/**
+            versions/*/build/reports/gametest/*.xml
+            versions/*/build/run/gameTest/logs/latest.log
+          if-no-files-found: ignore

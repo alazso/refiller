@@ -124,11 +124,11 @@ jobs:
 
       - name: Set up Gradle
         if: steps.published.outputs.skip != 'true'
-        uses: gradle/actions/setup-gradle@v6.2.0
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Build and test every Minecraft version
         if: steps.published.outputs.skip != 'true'
-        run: chmod +x gradlew && ./gradlew chiseledBuild --continue --no-configuration-cache --stacktrace
+        run: ./gradlew chiseledBuild --continue --no-configuration-cache --stacktrace
 
       - name: Stage the release jars
         if: steps.published.outputs.skip != 'true'
@@ -153,6 +153,10 @@ jobs:
             /^## \[/ {f=0}
             f
           ' CHANGELOG.md > release-notes.md || true
+          if ! grep -Eq '^[[:space:]]*[^#[:space:]]' release-notes.md && [ "${{ inputs.dry_run }}" != "true" ]; then
+            echo "CHANGELOG.md has no notes under a ## [$VERSION] heading" >&2
+            exit 1
+          fi
           {
             echo "RELEASE_CHANGELOG<<__EOF__"
             cat release-notes.md
@@ -185,8 +189,6 @@ jobs:
           TAG="${{ steps.version.outputs.tag }}"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" release-artifacts/* --clobber
-          elif [ -s release-notes.md ]; then
-            gh release create "$TAG" --target "$GITHUB_SHA" --title "v${VERSION}" --notes-file release-notes.md release-artifacts/*
           else
-            gh release create "$TAG" --target "$GITHUB_SHA" --title "v${VERSION}" --generate-notes release-artifacts/*
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "v${VERSION}" --notes-file release-notes.md release-artifacts/*
           fi
