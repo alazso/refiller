@@ -22,6 +22,11 @@ public final class SlotListView implements StorageView {
     }
 
     @Override
+    public String describe() {
+        return slots.isEmpty() ? "no slots" : slots.getFirst().container.getClass().getName();
+    }
+
+    @Override
     public ItemStack get(int index) {
         return slots.get(index).getItem();
     }

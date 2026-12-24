@@ -45,6 +45,11 @@ public final class ContainerView implements StorageView {
         return container;
     }
 
+    @Override
+    public String describe() {
+        return container.getClass().getName();
+    }
+
     public int containerSlot(int index) {
         return slots[index];
     }

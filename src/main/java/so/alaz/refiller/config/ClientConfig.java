@@ -24,6 +24,7 @@ public final class ClientConfig {
     public boolean enableDoubleClickSort = true;
     public boolean enableMiddleClickSort = true;
     public boolean showButtons = true;
+    public boolean metrics = true;
 
     /** The result of reading a file: the sanitized config, what was corrected, and whether it was a legacy file. */
     public record Parsed(ClientConfig config, List<String> warnings, boolean legacy, boolean newer) {
@@ -46,6 +47,7 @@ public final class ClientConfig {
         c.enableDoubleClickSort = ConfigIO.getBool(json, "enableDoubleClickSort", d.enableDoubleClickSort, warnings);
         c.enableMiddleClickSort = ConfigIO.getBool(json, "enableMiddleClickSort", d.enableMiddleClickSort, warnings);
         c.showButtons = ConfigIO.getBool(json, "showButtons", d.showButtons, warnings);
+        c.metrics = ConfigIO.getMetrics(json, warnings);
 
         if (legacy) {
             boolean allowEmpty = ConfigIO.getBool(json, "allowEmptyDeposit", false, warnings);
@@ -74,6 +76,7 @@ public final class ClientConfig {
         o.addProperty("enableDoubleClickSort", enableDoubleClickSort);
         o.addProperty("enableMiddleClickSort", enableMiddleClickSort);
         o.addProperty("showButtons", showButtons);
+        o.addProperty("metrics", metrics);
         return o;
     }
 

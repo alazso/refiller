@@ -82,7 +82,9 @@ public final class SortService {
         int moved = 0;
         boolean failed = false;
         for (SortPlanner.Result plan : plans) {
-            PlanCommitter.Outcome outcome = PlanCommitter.commit(plan.plan());
+            PlanCommitter.Result committed = PlanCommitter.commitDetailed(plan.plan());
+            CommitFailures.report("sort", committed);
+            PlanCommitter.Outcome outcome = committed.outcome();
             if (outcome == PlanCommitter.Outcome.COMMITTED) {
                 moved += plan.plan().moved();
             } else if (outcome != PlanCommitter.Outcome.NOTHING) {

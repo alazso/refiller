@@ -24,6 +24,14 @@ All notable changes to Refiller are listed here. The format follows
   request was refused.
 - QuickStack respects claim mods that implement Common Protection API.
 - The config screen has a Sorting category and shows the range the connected server allows.
+- Pseudonymous usage statistics and error reports through FastStats, which ships inside the jar. A
+  client sends nothing until the FastStats screen has been answered once on the install, an answer
+  shared by every FastStats mod; a dedicated server sends nothing on the start that creates
+  `config/faststats/config.properties`. `"metrics": false` in `config/refiller.json` or
+  `config/refiller-server.json`, the Usage metrics toggle in the config screen, or Options, Telemetry
+  Data, FastStats turns it off. The README lists what is sent.
+- A QuickStack or sort that fails on the server now answers with the failure message, and the
+  player's open inventory is resynchronised.
 
 ### Changed
 
@@ -44,6 +52,8 @@ All notable changes to Refiller are listed here. The format follows
 
 ### Fixed
 
+- A container that throws while QuickStack or sorting writes to it no longer costs the player items:
+  every slot already written is put back before the failure is reported.
 - QuickStack no longer takes armor or the offhand item when the hotbar is included.
 - QuickStack no longer overfills slots or puts shulker boxes inside shulker boxes, and an item is
   only taken from your inventory once the container holds it.

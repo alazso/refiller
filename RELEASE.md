@@ -21,6 +21,10 @@ Per-version dependencies live in `gradle.properties`, keyed by Minecraft version
   tests and GameTests on every node.
 - `./gradlew :26.4.1-fabric:build` builds one node; `./gradlew :26.4.1-fabric:runClient` starts its
   dev client. Neither needs the active node switched.
+- Dev runs and unit tests run with FastStats off. Pass `-Pfaststats` to `runClient` or `runServer` to
+  send for real (`-Pfaststats=false` keeps it off); the project token is in
+  `src/main/resources/META-INF/faststats/refiller.token`. `runServer` sends from its second start, and
+  `runGameTest` never sends, because both count a fresh run directory as a first run.
 - `.sc_active_version` is `26.3-fabric` in git. After `./gradlew "Set active project to 26.4.1-fabric"`,
   run `./gradlew "Reset active project"` before committing, so the guarded code is committed in its
   26.3 state.
@@ -57,7 +61,10 @@ GitHub Release with every jar attached means every store publish succeeded.
 ## Adding a Minecraft version
 
 1. Add a `# --- <mc> ---` block to `gradle.properties` with `fabric_loader`, `fabric_api`,
-   `modmenu` and `cloth` for that version.
+   `modmenu`, `cloth` and `faststats_fabric` for that version. For `faststats_fabric`, check
+   `https://repo.faststats.dev/releases/dev/faststats/metrics/fabric/maven-metadata.xml` for a build
+   named after the exact version first, then take the build whose `fabric.mod.json` minecraft range
+   contains it (`<sdk>+mc26.4` covers 26.4.1).
 2. Add `version("<mc>-fabric", "<mc>").buildscript = "build.fabric.gradle.kts"` in
    `settings.gradle.kts`.
 3. Run `./gradlew chiseledBuild --continue`, add guards where the API moved, and start the new

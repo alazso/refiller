@@ -14,7 +14,8 @@ public record ServerPolicy(
     int maxContainersPerOperation,
     int requestCooldownTicks,
     int maxOperationsPerTick,
-    boolean allowEmptyContainerDeposit
+    boolean allowEmptyContainerDeposit,
+    boolean metrics
 ) {
     public static final int SCHEMA_VERSION = 1;
     public static final int HARD_MAX_RANGE = 16;
@@ -22,7 +23,7 @@ public record ServerPolicy(
     public static final int HARD_MAX_CONTAINERS = 256;
 
     public static ServerPolicy defaults() {
-        return new ServerPolicy(true, HARD_MAX_RANGE, HARD_MAX_RANGE_Y, 64, 10, 8, true);
+        return new ServerPolicy(true, HARD_MAX_RANGE, HARD_MAX_RANGE_Y, 64, 10, 8, true, true);
     }
 
     public record Parsed(ServerPolicy policy, List<String> warnings) {
@@ -38,7 +39,8 @@ public record ServerPolicy(
             ConfigIO.getInt(json, "maxContainersPerOperation", d.maxContainersPerOperation, 1, HARD_MAX_CONTAINERS, w),
             ConfigIO.getInt(json, "requestCooldownTicks", d.requestCooldownTicks, 0, 200, w),
             ConfigIO.getInt(json, "maxOperationsPerTick", d.maxOperationsPerTick, 1, 64, w),
-            ConfigIO.getBool(json, "allowEmptyContainerDeposit", d.allowEmptyContainerDeposit, w));
+            ConfigIO.getBool(json, "allowEmptyContainerDeposit", d.allowEmptyContainerDeposit, w),
+            ConfigIO.getMetrics(json, w));
         return new Parsed(p, w);
     }
 
@@ -52,6 +54,12 @@ public record ServerPolicy(
         o.addProperty("requestCooldownTicks", requestCooldownTicks);
         o.addProperty("maxOperationsPerTick", maxOperationsPerTick);
         o.addProperty("allowEmptyContainerDeposit", allowEmptyContainerDeposit);
+        o.addProperty("metrics", metrics);
         return o;
+    }
+
+    public ServerPolicy withMetrics(boolean on) {
+        return new ServerPolicy(enabled, maxHorizontalRange, maxVerticalRange, maxContainersPerOperation,
+            requestCooldownTicks, maxOperationsPerTick, allowEmptyContainerDeposit, on);
     }
 }

@@ -46,6 +46,8 @@
   "text.config.refiller.enabled.tooltip": "Turns every Refiller button, gesture and key off when disabled.",
   "text.config.refiller.showButtons": "Show buttons",
   "text.config.refiller.showButtons.tooltip": "Shows the QuickStack and sort buttons on the inventory, chest and shulker box screens.\nChanges apply the next time a screen opens.",
+  "text.config.refiller.metrics": "Usage metrics",
+  "text.config.refiller.metrics.tooltip": "Sends pseudonymous usage statistics and error reports to FastStats, which the Refiller author uses to see which features are used.\nTurning this off stops sending at once. Turning it back on takes effect at the next game start.\nOptions, Telemetry Data, FastStats covers every FastStats mod at once.",
 
   "text.config.refiller.range": "Horizontal range",
   "text.config.refiller.range.tooltip": "How many blocks across QuickStack looks for containers.\nThe server may allow less.\nDefault: 6",

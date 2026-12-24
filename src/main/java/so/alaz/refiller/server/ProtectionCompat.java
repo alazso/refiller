@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import so.alaz.refiller.Refiller;
+import so.alaz.refiller.metrics.ErrorReporter;
 
 /**
  * Claim and protection mods that implement Common Protection API ({@code common-protection-api})
@@ -14,7 +15,7 @@ import so.alaz.refiller.Refiller;
  */
 final class ProtectionCompat {
     private static final boolean PRESENT = FabricLoader.getInstance().isModLoaded("common-protection-api");
-    private static boolean broken;
+    private static volatile boolean broken;
 
     private ProtectionCompat() {
     }
@@ -30,6 +31,7 @@ final class ProtectionCompat {
             return Api.canInteract(player, level, pos);
         } catch (LinkageError e) {
             broken = true;
+            ErrorReporter.report("compat:common-protection-api", e);
             Refiller.LOGGER.error("Common Protection API could not be called; nearby QuickStack is refused until restart", e);
             return false;
         }

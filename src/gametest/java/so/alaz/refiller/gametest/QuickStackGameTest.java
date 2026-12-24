@@ -370,7 +370,7 @@ public class QuickStackGameTest {
             player.getInventory().setItem(9, new ItemStack(Items.COBBLESTONE, 10));
             ServerPolicy d = ServerPolicy.defaults();
             ServerPolicy off = new ServerPolicy(false, d.maxHorizontalRange(), d.maxVerticalRange(),
-                d.maxContainersPerOperation(), d.requestCooldownTicks(), d.maxOperationsPerTick(), d.allowEmptyContainerDeposit());
+                d.maxContainersPerOperation(), d.requestCooldownTicks(), d.maxOperationsPerTick(), d.allowEmptyContainerDeposit(), d.metrics());
 
             OperationResult result = QuickStackService.run(player, new QuickStackRequest(6, 3, false, 0), off);
 

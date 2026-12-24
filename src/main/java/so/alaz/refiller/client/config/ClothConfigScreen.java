@@ -11,6 +11,7 @@ import so.alaz.refiller.config.ClientConfigManager;
 import so.alaz.refiller.config.DepositPolicy;
 import so.alaz.refiller.config.SortMode;
 import so.alaz.refiller.config.SortScope;
+import so.alaz.refiller.metrics.MetricsSwitch;
 import so.alaz.refiller.network.RefillerPayloads.ServerHello;
 
 /** Loaded only when Cloth Config is present. */
@@ -24,7 +25,10 @@ final class ClothConfigScreen {
         ConfigBuilder builder = ConfigBuilder.create()
             .setParentScreen(parent)
             .setTitle(Component.translatable("text.config.refiller.title"))
-            .setSavingRunnable(ClientConfigManager::save);
+            .setSavingRunnable(() -> {
+                ClientConfigManager.save();
+                MetricsSwitch.apply();
+            });
         ConfigEntryBuilder e = builder.entryBuilder();
 
         ConfigCategory general = builder.getOrCreateCategory(Component.translatable("text.config.refiller.category.general"));
@@ -32,6 +36,8 @@ final class ClothConfigScreen {
             .setTooltip(tip("enabled")).setSaveConsumer(v -> cfg.enabled = v).build());
         general.addEntry(e.startBooleanToggle(key("showButtons"), cfg.showButtons).setDefaultValue(d.showButtons)
             .setTooltip(tip("showButtons")).setSaveConsumer(v -> cfg.showButtons = v).build());
+        general.addEntry(e.startBooleanToggle(key("metrics"), cfg.metrics).setDefaultValue(d.metrics)
+            .setTooltip(tip("metrics")).setSaveConsumer(v -> cfg.metrics = v).build());
 
         ConfigCategory quickStack = builder.getOrCreateCategory(Component.translatable("text.config.refiller.category.quickstack"));
         quickStack.addEntry(e.startTextDescription(serverLimits()).build());

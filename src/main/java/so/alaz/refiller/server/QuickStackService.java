@@ -113,7 +113,9 @@ public final class QuickStackService {
     }
 
     private static PlanCommitter.Outcome commit(Plan plan) {
-        return PlanCommitter.commit(plan);
+        PlanCommitter.Result result = PlanCommitter.commitDetailed(plan);
+        CommitFailures.report("quickstack", result);
+        return result.outcome();
     }
 
     private static List<ItemStack> kinds(StorageView view) {

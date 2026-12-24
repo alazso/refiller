@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Random;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class TransferPlannerTest extends MinecraftTest {
 
@@ -194,5 +195,39 @@ class TransferPlannerTest extends MinecraftTest {
             stack.setCount(1 + random.nextInt(Math.min(limit, stack.getMaxStackSize())));
             container.setItem(i, stack);
         }
+    }
+
+    @Test
+    void aWriteThatThrowsPutsEverySlotBack() {
+        SimpleContainer source = TestContainers.of(new ItemStack(Items.STONE, 40));
+        SimpleContainer dest = new SimpleContainer(1) {
+            @Override
+            public void setItem(int slot, ItemStack stack) {
+                if (!stack.isEmpty()) {
+                    throw new IllegalStateException("modded container refused");
+                }
+                super.setItem(slot, stack);
+            }
+        };
+        Plan plan = TransferPlanner.plan(ContainerView.of(source), ContainerView.of(dest), stack -> true);
+
+        assertThrows(IllegalStateException.class, () -> PlanCommitter.commit(plan));
+
+        assertThat(source.getItem(0).getCount()).isEqualTo(40);
+        assertThat(dest.getItem(0).isEmpty()).isTrue();
+    }
+
+    @Test
+    void aRejectedCommitNamesTheViewThatFailed() {
+        SimpleContainer source = TestContainers.of(new ItemStack(Items.STONE, 40));
+        SimpleContainer dest = TestContainers.clamping(1, 10);
+        ContainerView destView = ContainerView.of(dest);
+        Plan plan = TransferPlanner.plan(ContainerView.of(source), destView, stack -> true);
+
+        PlanCommitter.Result result = PlanCommitter.commitDetailed(plan);
+
+        assertThat(result.outcome()).isEqualTo(PlanCommitter.Outcome.REJECTED);
+        assertThat(result.failedView()).isSameAs(destView);
+        assertThat(result.failedView().describe()).isEqualTo(dest.getClass().getName());
     }
 }

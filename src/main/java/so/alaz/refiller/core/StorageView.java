@@ -24,6 +24,11 @@ public interface StorageView {
 
     void markChanged();
 
+    /** The class name of what backs these slots, for diagnostics. Names no position, player or contents. */
+    default String describe() {
+        return getClass().getName();
+    }
+
     default boolean isEmpty() {
         for (int i = 0; i < size(); i++) {
             if (!get(i).isEmpty()) {

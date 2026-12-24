@@ -3,6 +3,7 @@
 # Refiller
 
 [![Build](https://img.shields.io/github/actions/workflow/status/alazso/refiller/ci.yml?branch=main&logo=github&style=for-the-badge&label=Build)](https://github.com/alazso/refiller/actions/workflows/ci.yml)
+[![Total downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fapi.faststats.dev%2Fv0%2Fshields%2Frefiller%3Fmetric%3Ddownloads%26icon%3D1&style=for-the-badge)](https://faststats.dev/project/refiller)
 [![Modrinth](https://img.shields.io/modrinth/dt/refiller?logo=modrinth&style=for-the-badge&label=Modrinth)](https://modrinth.com/mod/refiller)
 [![CurseForge](https://img.shields.io/badge/CurseForge-Refiller-F16436?logo=curseforge&style=for-the-badge)](https://www.curseforge.com/minecraft/mc-mods/refiller)
 ![Minecraft](https://img.shields.io/badge/Fabric-26.3%20%7C%2026.4.1-DBD0B4?style=for-the-badge)
@@ -91,7 +92,8 @@ Config installed, or by hand while the game is closed.
   "sortScope": "HOVERED",
   "enableDoubleClickSort": true,
   "enableMiddleClickSort": true,
-  "showButtons": true
+  "showButtons": true,
+  "metrics": true
 }
 ```
 
@@ -108,7 +110,8 @@ every request. It is read when the server starts.
   "maxContainersPerOperation": 64,
   "requestCooldownTicks": 10,
   "maxOperationsPerTick": 8,
-  "allowEmptyContainerDeposit": true
+  "allowEmptyContainerDeposit": true,
+  "metrics": true
 }
 ```
 
@@ -116,6 +119,51 @@ Values outside their range are clamped and logged. A `refiller.json` from Refill
 copied to `refiller.json.v1.bak` and migrated: `allowEmptyDeposit` becomes `depositPolicy` and
 `sortHighlightedItem` becomes `sortScope`. A file that is not valid JSON is copied to
 `refiller.json.invalid` and the defaults are used until you fix or delete it.
+
+## Metrics
+
+Refiller sends pseudonymous usage statistics and error reports to
+[FastStats](https://faststats.dev). The dashboard is public:
+[faststats.dev/project/refiller](https://faststats.dev/project/refiller).
+
+**What is sent.** A random ID, stored in `config/faststats/config.properties` and shared by every
+FastStats mod on the install; the game, Refiller, Fabric Loader and Java versions; the operating
+system and CPU core count; the player count and online mode; and whether it is a client or a
+server. Refiller adds:
+
+- how many QuickStack and sort requests the server handled, by result, with the items and containers
+  they moved, the sort modes and targets, and the deposit policies asked for;
+- how many players joined with and without Refiller;
+- on a client, which gestures started QuickStack and sorting, and the settings in `refiller.json`;
+- on a dedicated server, the limits in `refiller-server.json`;
+- which of Mod Menu, Cloth Config and Common Protection API are installed;
+- error reports for failures Refiller recovers from (a config file it cannot read or save, Common
+  Protection API that cannot be called, a container that refused a change, an operation that
+  failed) and for threads that crash in Refiller's code. A report carries the exception message
+  and stack trace, with the game and home folders in file paths replaced, plus the values above.
+
+Refiller's own values contain no player names, coordinates or inventory contents. The
+[full list](docs/faststats-data-sources.md) names every value.
+
+**When.** On a client, nothing is sent until the FastStats screen has been answered once on this
+install. It opens at the title screen; if another FastStats mod already showed it, that answer
+applies to Refiller and no new screen opens. On a dedicated server, nothing is sent on the start
+that creates `config/faststats/config.properties`. After that, a report goes out about 30 seconds
+after the game or server starts, every 30 minutes, and when it stops. The first report after the
+screen is answered can include counts from before.
+
+**Turning it off.** Any one of these stops it:
+
+- **Options, Telemetry Data, FastStats**: untick the boxes and press Done. This covers every
+  FastStats mod. If Telemetry Data is greyed out, which happens on offline accounts and accounts
+  with telemetry turned off, use one of the files below.
+- `"metrics": false` in `config/refiller.json` (on a client, also the Usage metrics toggle in the
+  config screen) or in `config/refiller-server.json`. On a client either file turns it off. From
+  the config screen it stops at once; turning it back on takes effect at the next start.
+- `enabled=false` in `config/faststats/config.properties`, which covers every FastStats mod.
+
+A Refiller config file that cannot be read counts as metrics off, unless its text still says
+`"metrics": true`, and so does a `metrics` value other than `true` or `false`.
 
 ## Requirements
 
@@ -126,7 +174,8 @@ copied to `refiller.json.v1.bak` and migrated: `allowEmptyDeposit` becomes `depo
 | Java | 25 |
 
 Install Refiller on the client and on the server. On a server without Refiller the buttons are
-greyed out and QuickStack and sorting do nothing. Mod Menu and Cloth Config are optional and add the
+greyed out and QuickStack and sorting do nothing. FastStats ships inside the Refiller jar and shows
+up as its own entry in the mod list. Mod Menu and Cloth Config are optional and add the
 in-game settings screen.
 
 ## Found a bug? Have an idea?

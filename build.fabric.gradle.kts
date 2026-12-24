@@ -30,6 +30,9 @@ repositories {
     maven("https://maven.nucleoid.xyz/") {
         content { includeGroup("eu.pb4") }
     }
+    maven("https://repo.faststats.dev/releases") {
+        content { includeGroup("dev.faststats.metrics") }
+    }
 }
 
 dependencies {
@@ -43,6 +46,9 @@ dependencies {
     // Claim mods ship Common Protection API inside their own jars; Refiller only calls it when present.
     compileOnly("eu.pb4:common-protection-api:${property("common_protection_api_version")}")
     localRuntime("eu.pb4:common-protection-api:${property("common_protection_api_version")}")
+    // The FastStats artifact is a mod (id "faststats") and ships jar-in-jar.
+    implementation("dev.faststats.metrics:fabric:${dep("faststats_fabric")}")
+    include("dev.faststats.metrics:fabric:${dep("faststats_fabric")}")
 
     testImplementation("net.fabricmc:fabric-loader-junit:${dep("fabric_loader")}")
     testImplementation("org.junit.jupiter:junit-jupiter:${property("junit_version")}")
@@ -54,6 +60,7 @@ dependencies {
 val junitRunDir = layout.buildDirectory.dir("junit")
 tasks.test {
     useJUnitPlatform()
+    systemProperty("faststats.enabled", "false")
     workingDir = junitRunDir.get().asFile
     doFirst { junitRunDir.get().asFile.mkdirs() }
 }
@@ -71,8 +78,16 @@ dependencies {
     "gametestCompileOnly"("eu.pb4:common-protection-api:${property("common_protection_api_version")}")
 }
 
+// Dev runs send nothing unless -Pfaststats (or -Pfaststats=true) is passed. The GameTest server
+// starts on a fresh run directory, which FastStats treats as a first run, so it never sends.
+val sendFastStats = providers.gradleProperty("faststats").map { it.isEmpty() || it.toBoolean() }.getOrElse(false)
 loom {
     runs {
+        configureEach {
+            if (!sendFastStats) {
+                vmArg("-Dfaststats.enabled=false")
+            }
+        }
         named("gameTest") {
             systemProperties.put("fabric-api.gametest.report-file",
                 layout.buildDirectory.file("reports/gametest/TEST-gametest.xml").map { it.asFile.absolutePath })

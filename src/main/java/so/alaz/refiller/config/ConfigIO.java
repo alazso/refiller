@@ -15,10 +15,12 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 /** JSON reading with per-field validation, and atomic writes. */
 public final class ConfigIO {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+    private static final Pattern METRICS_ON = Pattern.compile("\"metrics\"\\s*:\\s*true");
 
     private ConfigIO() {
     }
@@ -40,6 +42,18 @@ public final class ConfigIO {
             return element.getAsJsonObject();
         } catch (RuntimeException e) {
             throw new MalformedConfigException(file.getFileName() + " is not valid JSON: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Whether the raw text of a file that could not be parsed still says {@code "metrics": true}. An
+     * unreadable file counts as metrics off, so a broken file never turns metrics back on.
+     */
+    public static boolean declaresMetricsOn(Path file) {
+        try {
+            return METRICS_ON.matcher(Files.readString(file, StandardCharsets.UTF_8)).find();
+        } catch (IOException | RuntimeException e) {
+            return false;
         }
     }
 
@@ -77,6 +91,22 @@ public final class ConfigIO {
         }
         warnings.add(key + " is not true or false; using " + fallback);
         return fallback;
+    }
+
+    /**
+     * The {@code metrics} switch: on when the key is missing, and off when it is present but is not
+     * {@code true} or {@code false}, so a value meant as off never turns metrics on.
+     */
+    public static boolean getMetrics(JsonObject obj, List<String> warnings) {
+        if (!obj.has("metrics")) {
+            return true;
+        }
+        JsonElement e = obj.get("metrics");
+        if (e.isJsonPrimitive() && e.getAsJsonPrimitive().isBoolean()) {
+            return e.getAsBoolean();
+        }
+        warnings.add("metrics is not true or false; turning metrics off");
+        return false;
     }
 
     public static int getInt(JsonObject obj, String key, int fallback, int min, int max, List<String> warnings) {

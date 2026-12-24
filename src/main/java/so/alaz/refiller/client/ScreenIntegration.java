@@ -21,6 +21,7 @@ import so.alaz.refiller.client.gui.SortButton;
 import so.alaz.refiller.config.ClientConfig;
 import so.alaz.refiller.config.ClientConfigManager;
 import so.alaz.refiller.config.SortScope;
+import so.alaz.refiller.metrics.RefillerMetrics;
 import so.alaz.refiller.mixin.client.AbstractContainerScreenAccessor;
 import so.alaz.refiller.network.SortTarget;
 
@@ -139,6 +140,7 @@ public final class ScreenIntegration {
             if (widget instanceof SortButton sort && isVisible(sort) && sort.isMouseOver(event.x(), event.y())) {
                 if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
                     cfg.sortMode = cfg.sortMode.next();
+                    RefillerMetrics.sortModeSwitched();
                     ClientConfigManager.save();
                     refreshSortButtons(screen);
                     sort.playDownSound(mc.getSoundManager());
@@ -168,14 +170,14 @@ public final class ScreenIntegration {
             return true;
         }
         if (button == InputConstants.MOUSE_BUTTON_MIDDLE && cfg.enableMiddleClickSort) {
-            ClientActions.sort(target);
+            ClientActions.sort(target, RefillerMetrics.SortTrigger.SLOT_MIDDLE_CLICK);
             return false;
         }
         if (button == InputConstants.MOUSE_BUTTON_LEFT && cfg.enableDoubleClickSort) {
             long now = Util.getMillis();
             if (slot == lastClickedSlot && now - lastClickTime <= DOUBLE_CLICK_MILLIS) {
                 lastClickedSlot = null;
-                ClientActions.sort(target);
+                ClientActions.sort(target, RefillerMetrics.SortTrigger.SLOT_DOUBLE_CLICK);
                 return false;
             }
             lastClickedSlot = slot;

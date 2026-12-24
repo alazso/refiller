@@ -7,6 +7,7 @@ import net.minecraft.network.chat.Component;
 import so.alaz.refiller.client.ClientActions;
 import so.alaz.refiller.config.ClientConfigManager;
 import so.alaz.refiller.config.SortMode;
+import so.alaz.refiller.metrics.RefillerMetrics;
 import so.alaz.refiller.network.SortTarget;
 
 /** Sorts on left or middle click; right click cycles the sort mode. */
@@ -14,7 +15,7 @@ public final class SortButton extends Button.Plain {
     private final SortTarget target;
 
     public SortButton(int x, int y, int size, SortTarget target) {
-        super(x, y, size, size, Component.empty(), button -> ClientActions.sort(target), DEFAULT_NARRATION);
+        super(x, y, size, size, Component.empty(), button -> ClientActions.sort(target, RefillerMetrics.SortTrigger.BUTTON), DEFAULT_NARRATION);
         this.target = target;
         refresh();
     }
@@ -24,7 +25,7 @@ public final class SortButton extends Button.Plain {
     }
 
     public void trigger() {
-        ClientActions.sort(target);
+        ClientActions.sort(target, RefillerMetrics.SortTrigger.BUTTON_MIDDLE_CLICK);
     }
 
     public void refresh() {

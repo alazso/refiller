@@ -2,6 +2,7 @@ package so.alaz.refiller.config;
 
 import net.fabricmc.loader.api.FabricLoader;
 import so.alaz.refiller.Refiller;
+import so.alaz.refiller.metrics.ErrorReporter;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -19,7 +20,10 @@ public final class ServerPolicyManager {
         return current;
     }
 
-    /** Reloads the policy. An unreadable file keeps the policy already in effect. */
+    /**
+     * Reloads the policy. An unreadable file keeps the limits already in effect, with metrics off
+     * unless the file's text still says {@code "metrics": true}.
+     */
     public static void load() {
         current = load(FabricLoader.getInstance().getConfigDir().resolve(FILE_NAME), current);
     }
@@ -30,6 +34,7 @@ public final class ServerPolicyManager {
             try {
                 ConfigIO.writeAtomic(file, defaults.toJson());
             } catch (IOException e) {
+                ErrorReporter.report("config:server:write", e);
                 Refiller.LOGGER.warn("Could not write {}: {}", file, e.toString());
             }
             return defaults;
@@ -41,10 +46,14 @@ public final class ServerPolicyManager {
             }
             return parsed.policy();
         } catch (ConfigIO.MalformedConfigException e) {
+            ErrorReporter.report("config:server:load", e);
             Refiller.LOGGER.warn("{}; keeping the server limits already in effect", e.getMessage());
+            return previous.withMetrics(previous.metrics() && ConfigIO.declaresMetricsOn(file));
         } catch (IOException e) {
-            Refiller.LOGGER.warn("Could not read {}: {}; keeping the server limits already in effect", file, e.toString());
+            ErrorReporter.report("config:server:read", e);
+            Refiller.LOGGER.warn("Could not read {}: {}; keeping the server limits already in effect, with metrics off",
+                file, e.toString());
+            return previous.withMetrics(false);
         }
-        return previous;
     }
 }

@@ -10,49 +10,94 @@ import java.util.Set;
 /**
  * Applies a plan on the thread that owns the inventories. A plan is refused unless its slots still
  * hold the stacks it was built from and it conserves items. After writing, every slot is read back;
- * if one does not hold the planned stack, every slot is restored and the commit fails.
+ * if one does not hold the planned stack, or a write throws, every slot is restored and the commit
+ * fails.
  */
 public final class PlanCommitter {
     public enum Outcome { COMMITTED, NOTHING, STALE, NOT_CONSERVED, REJECTED }
+
+    /** An outcome and, for {@link Outcome#STALE} and {@link Outcome#REJECTED}, the view whose slot failed. */
+    public record Result(Outcome outcome, StorageView failedView) {
+    }
 
     private PlanCommitter() {
     }
 
     public static Outcome commit(Plan plan) {
+        return commitDetailed(plan).outcome();
+    }
+
+    /**
+     * Like {@link #commit}, and names the view that failed. A write that throws is undone like a
+     * rejected one, then the exception is rethrown.
+     */
+    public static Result commitDetailed(Plan plan) {
         List<SlotChange> changes = plan.changes();
         if (changes.isEmpty()) {
-            return Outcome.NOTHING;
+            return new Result(Outcome.NOTHING, null);
         }
         for (SlotChange change : changes) {
             if (!ItemStack.matches(change.view().get(change.index()), change.before())) {
-                return Outcome.STALE;
+                return new Result(Outcome.STALE, change.view());
             }
         }
         if (!ItemTally.conserves(changes)) {
-            return Outcome.NOT_CONSERVED;
+            return new Result(Outcome.NOT_CONSERVED, null);
         }
-        for (SlotChange change : changes) {
-            change.view().set(change.index(), change.after().copy());
+        int written = 0;
+        try {
+            for (SlotChange change : changes) {
+                written++;
+                change.view().set(change.index(), change.after().copy());
+            }
+        } catch (RuntimeException failure) {
+            RuntimeException restoreFailure = restore(changes, written);
+            if (restoreFailure != null) {
+                failure.addSuppressed(restoreFailure);
+            }
+            markChanged(changes);
+            throw failure;
         }
-        boolean accepted = true;
+        StorageView failed = null;
         for (SlotChange change : changes) {
             if (!ItemStack.matches(change.view().get(change.index()), change.after())) {
-                accepted = false;
+                failed = change.view();
                 break;
             }
         }
-        if (!accepted) {
-            for (int i = changes.size() - 1; i >= 0; i--) {
-                SlotChange change = changes.get(i);
+        RuntimeException restoreFailure = failed == null ? null : restore(changes, changes.size());
+        markChanged(changes);
+        if (restoreFailure != null) {
+            throw restoreFailure;
+        }
+        return failed == null ? new Result(Outcome.COMMITTED, null) : new Result(Outcome.REJECTED, failed);
+    }
+
+    /**
+     * Puts back the first {@code count} slots in reverse order, attempting each even if another throws.
+     * Returns the first failure, or null.
+     */
+    private static RuntimeException restore(List<SlotChange> changes, int count) {
+        RuntimeException first = null;
+        for (int i = count - 1; i >= 0; i--) {
+            SlotChange change = changes.get(i);
+            try {
                 change.view().set(change.index(), change.before().copy());
+            } catch (RuntimeException failure) {
+                if (first == null) {
+                    first = failure;
+                }
             }
         }
+        return first;
+    }
+
+    private static void markChanged(List<SlotChange> changes) {
         Set<StorageView> touched = Collections.newSetFromMap(new IdentityHashMap<>());
         for (SlotChange change : changes) {
             if (touched.add(change.view())) {
                 change.view().markChanged();
             }
         }
-        return accepted ? Outcome.COMMITTED : Outcome.REJECTED;
     }
 }

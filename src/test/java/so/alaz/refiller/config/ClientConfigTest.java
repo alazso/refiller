@@ -132,4 +132,55 @@ class ClientConfigTest {
         assertThat(p.requestCooldownTicks()).isZero();
         assertThat(p.maxOperationsPerTick()).isEqualTo(ServerPolicy.defaults().maxOperationsPerTick());
     }
+
+    @Test
+    void metricsDefaultsOnAndReadsBack() {
+        assertThat(ClientConfig.fromJson(json("{\"schemaVersion\": 2}")).config().metrics).isTrue();
+        assertThat(ClientConfig.fromJson(json("{\"schemaVersion\": 2, \"metrics\": false}")).config().metrics).isFalse();
+        assertThat(ServerPolicy.fromJson(json("{}")).policy().metrics()).isTrue();
+        assertThat(ServerPolicy.fromJson(json("{\"metrics\": false}")).policy().metrics()).isFalse();
+    }
+
+    @Test
+    void aMetricsValueThatIsNotABooleanTurnsMetricsOff() {
+        for (String value : new String[]{"\"false\"", "\"true\"", "0", "1", "null", "{}"}) {
+            String text = "{\"schemaVersion\": 2, \"metrics\": " + value + "}";
+            ClientConfig.Parsed client = ClientConfig.fromJson(json(text));
+            ServerPolicy.Parsed server = ServerPolicy.fromJson(json(text));
+
+            assertThat(client.config().metrics).as(value).isFalse();
+            assertThat(server.policy().metrics()).as(value).isFalse();
+            assertThat(client.warnings()).as(value).anyMatch(w -> w.startsWith("metrics"));
+        }
+    }
+
+    @Test
+    void aBrokenClientFileTurnsMetricsOffUnlessItStillSaysTrue(@TempDir Path dir) throws IOException {
+        Path off = dir.resolve("off.json");
+        Files.writeString(off, "{ \"metrics\": false,, }", StandardCharsets.UTF_8);
+        Path on = dir.resolve("on.json");
+        Files.writeString(on, "{ \"metrics\" : true,, }", StandardCharsets.UTF_8);
+        Path silent = dir.resolve("silent.json");
+        Files.writeString(silent, "{ \"range\": 9,, }", StandardCharsets.UTF_8);
+
+        assertThat(ClientConfigManager.load(off).metrics).isFalse();
+        assertThat(ClientConfigManager.load(on).metrics).isTrue();
+        assertThat(ClientConfigManager.load(silent).metrics).isFalse();
+    }
+
+    @Test
+    void aBrokenServerFileKeepsTheLimitsAndTurnsMetricsOff(@TempDir Path dir) throws IOException {
+        Path file = dir.resolve("refiller-server.json");
+        Files.writeString(file, "{ \"maxHorizontalRange\": 4,, }", StandardCharsets.UTF_8);
+        ServerPolicy previous = ServerPolicy.defaults();
+
+        ServerPolicy loaded = ServerPolicyManager.load(file, previous);
+
+        assertThat(loaded.maxHorizontalRange()).isEqualTo(previous.maxHorizontalRange());
+        assertThat(loaded.metrics()).isFalse();
+
+        Files.writeString(file, "{ \"metrics\": true,, }", StandardCharsets.UTF_8);
+        assertThat(ServerPolicyManager.load(file, previous).metrics()).isTrue();
+        assertThat(ServerPolicyManager.load(file, previous.withMetrics(false)).metrics()).isFalse();
+    }
 }
